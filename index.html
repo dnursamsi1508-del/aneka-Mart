@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title id="judulNamaToko">ANEKA SEMBAKO</title>
+<title id="judulNamaToko">ANEKA MART</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
@@ -437,7 +437,7 @@
         <div style="text-align:center;margin-top:6px;"><a id="bukaMapsToko" href="https://maps.app.goo.gl/r8aEtsEX8Q6aWTHP8?g_st=awb" target="_blank">Buka di Google Maps ➤</a></div>
       </div>
     </div>
-<p id="footerNamaToko" style="text-align:center;margin-top:20px;font-size:13px;cursor:pointer;" onclick="ketukAdminRahasia()">© 2026 ANEKA SEMBAKO — TOKO SEMBAKO TERPERCAYA UNTUK KEBUTUHAN HARIAN ANDA</p>
+<p id="footerNamaToko" style="text-align:center;margin-top:20px;font-size:13px;cursor:pointer;" onclick="ketukAdminRahasia()">© 2026 ANEKA MART — TOKO TERPERCAYA UNTUK KEBUTUHAN HARIAN ANDA</p>
   </footer>
 </div>
 <div id="halamanTentangKami">
@@ -447,7 +447,7 @@
       <img id="heroFotoToko" src="mie.png"style=" width:100%" alt="Mie Tek Tek">
     </div>
     <div class="hero-text">
-      <h2>ANEKA <span>SEMBAKO</span></h2>
+      <h2>ANEKA <span>MART</span></h2>
       <p>Memberikan Kualitas terbaik dalam setiap kebutuhan komputer anda.</p>
 <a href="javascript:void(0)" onclick="bukaWaOwnerProfil()" class="btn-wa"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Chat Via Whatsapp</a>
       <div class="badges">
@@ -511,7 +511,7 @@
     <div class="admin-top-logo" id="adminTopLogo">🍜</div>
     <div class="admin-top-teks">
       <h1>Dashboard Admin</h1>
-      <p id="adminNamaToko">ANEKA SEMBAKO • Buka 08.00 - 17.00 WIB</p>
+      <p id="adminNamaToko">ANEKA MART • Buka 08.00 - 17.00 WIB</p>
     </div>
     <button type="button" onclick="kembaliDariAdminDashboard()">Katalog</button>
     <button type="button" onclick="logoutAdmin()">Keluar</button>
@@ -563,7 +563,7 @@
   <div class="forum-head">
     <div class="forum-head-avatar" id="forumAvatar">M</div>
     <div class="forum-head-teks">
-      <h1 id="forumNamaToko">ANEKA SEMBAKO</h1>
+      <h1 id="forumNamaToko">ANEKA MART</h1>
       <p>● Online</p>
       <small>Tanya Produk atau kasih saran di sini</small>
     </div>
@@ -759,7 +759,7 @@
       <button class="btn-checkout-menu" type="button" onclick="checkoutDariDetail()">🛒 Checkout</button>
       <button class="btn-keranjang" type="button" onclick="tambahKeranjangDariDetail()">+ Keranjang</button>
     </div>
-    <div class="detail-info-full" id="detailNamaToko">Aneka Sembako • Buka 08.00 - 17.00 WIB<br>Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung</div>
+    <div class="detail-info-full" id="detailNamaToko">Aneka Mart • Buka 08.00 - 17.00 WIB<br>Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung</div>
   </div>
 </div>
 
@@ -1095,7 +1095,7 @@ function pilihBayar(v){
   var d = new Date();
   ckOrderId = 'INV-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + String(d.getSeconds()).padStart(2, '0');
   var tglStruk = d.toLocaleString('id-ID', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
-  var namaTokoStruk = tokoPengaturan.nama_toko || 'ANEKA SEMBAKO';
+  var namaTokoStruk = tokoPengaturan.nama_toko || 'ANEKA MART';
   var alamatTokoStruk = tokoPengaturan.alamat || 'Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung';
   var layananStruk = (typeof ckLayanan !== 'undefined' && ckLayanan) ? ckLayanan : '-';
   var beratStruk = (typeof ckBeratGram !== 'undefined' && ckBeratGram) ? ckBeratGram + ' gram' : '-';
@@ -1221,7 +1221,7 @@ async function renderForum(){
   var html = '';
   forumPosts.forEach(function(p){
   var isOwner = p.pengirim === 'owner' || p.nama === 'Owner - Pak Doni' || String(p.nama || '').indexOf('Owner - ') === 0;
-  var namaTampil = isOwner ? ('Owner - ' + (tokoPengaturan.nama_toko || 'ANEKA SEMBAKO')) : p.nama;
+  var namaTampil = isOwner ? ('Owner - ' + (tokoPengaturan.nama_toko || 'ANEKA MART')) : p.nama;
     var bubbleClass = isOwner ? 'forum-bubble forum-bubble-owner' : 'forum-bubble forum-bubble-saya';
     html += '<div class="'+bubbleClass+'"><b>'+escapeForumTeks(namaTampil)+'</b>'+escapeForumTeks(p.teks)+'<small>'+escapeForumTeks(p.waktu)+'</small></div>';
   });
@@ -1277,7 +1277,7 @@ function bukaHalamanTentangKami(){
 }
 function bukaWaOwnerProfil(){
   var no = waAngkaToko();
-  var nama = (tokoPengaturan && tokoPengaturan.nama_toko) ? tokoPengaturan.nama_toko : 'ANEKA SEMBAKO';
+  var nama = (tokoPengaturan && tokoPengaturan.nama_toko) ? tokoPengaturan.nama_toko : 'ANEKA MART';
   var pesan = 'Halo ' + nama + ', saya mau tanya / pesan.';
   window.open('https://wa.me/' + no + '?text=' + encodeURIComponent(pesan), '_blank');
 }
@@ -1716,12 +1716,12 @@ function filterPesananLaporan(){
     return tgl >= batas && tgl <= hariIni;
   });
 }
-var tokoPengaturan = {nama_toko:'ANEKA SEMBAKO', jam_buka:'08.00 - 17.00 WIB', alamat:'Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung', link_maps:'https://maps.app.goo.gl/r8aEtsEX8Q6aWTHP8?g_st=awb', wa_toko:'082260260671', status_toko:'Buka', logo_url:'', logo_admin_url:'', tiktok:'', facebook:'',  instagram:'', rekening_bank:'[]'};
+var tokoPengaturan = {nama_toko:'ANEKA MART', jam_buka:'08.00 - 17.00 WIB', alamat:'Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung', link_maps:'https://maps.app.goo.gl/r8aEtsEX8Q6aWTHP8?g_st=awb', wa_toko:'082260260671', status_toko:'Buka', logo_url:'', logo_admin_url:'', tiktok:'', facebook:'',  instagram:'', rekening_bank:'[]'};
 function waAngkaToko(){
   return normalisasiWA(tokoPengaturan.wa_toko) || '6282260260671';
 }
 function terapkanPengaturanToko(){
-  var namaToko = tokoPengaturan.nama_toko || 'ANEKA SEMBAKO';
+  var namaToko = tokoPengaturan.nama_toko || 'ANEKA MART';
   var judulEl = document.getElementById('judulNamaToko');
   if(judulEl){ judulEl.textContent = namaToko; }
   var logoNamaEl = document.getElementById('logoNamaToko');
@@ -1735,7 +1735,7 @@ function terapkanPengaturanToko(){
   var tentangEl = document.getElementById('tentangNamaToko');
   if(tentangEl){ tentangEl.textContent = namaToko + ' AKM adalah toko komputer terpercaya di Bandung yang menyediakan solusi lengkap untuk kebutuhan PC, Laptop, dan Komponen Anda.Berdiri dengan visi menjadi pusat teknologi terdepan, kami berkomitmen memberikan produk original, harga jujur, dan pelayanan profesional.'; }
   var footerNamaEl = document.getElementById('footerNamaToko');
-  if(footerNamaEl){ footerNamaEl.textContent = '© 2026 ' + namaToko + ' — TOKO SEMBAKO TERPERCAYA UNTUK KEBUTUHAN HARIAN ANDA'; }
+  if(footerNamaEl){ footerNamaEl.textContent = '© 2026 ' + namaToko + ' — TOKO TERPERCAYA UNTUK KEBUTUHAN HARIAN ANDA'; }
     var forumNamaEl = document.getElementById('forumNamaToko');
   if(forumNamaEl){ forumNamaEl.textContent = namaToko; }
   var forumAvatarEl = document.getElementById('forumAvatar');
@@ -2033,7 +2033,7 @@ async function renderAdminDashboard(){
   } else {
     adminPesan.forEach(function(p){
             var isOwner = p.pengirim === 'owner' || p.nama === 'Owner - Pak Doni' || String(p.nama || '').indexOf('Owner - ') === 0;
-      var namaTampilAdmin = isOwner ? ('Owner - ' + (tokoPengaturan.nama_toko || 'ANEKA SEMBAKO')) : (p.nama || '-');
+      var namaTampilAdmin = isOwner ? ('Owner - ' + (tokoPengaturan.nama_toko || 'ANEKA MART')) : (p.nama || '-');
       var badge = isOwner ? '<span class="admin-badge aktif">Balasan Owner</span>' : (p.dibalas ? '<span class="admin-badge aktif">Sudah Dibalas</span>' : '<span class="admin-badge habis">Belum Dibalas</span>');
       htmlPesan += '<div class="admin-forum-item"><b>' + escapeForumTeks(namaTampilAdmin) + ' • ' + formatWaktuPesan(p.created_at) + ' ' + badge + '</b><span>' + escapeForumTeks(p.teks || '') + '</span><br>';
       if(!isOwner){
@@ -2145,10 +2145,10 @@ async function renderAdminDashboard(){
     '<label>Atau Upload Logo / Foto Toko (dari HP / PC / Laptop / Tablet)</label><input id="pgLogoFile" type="file" accept="image/*" onchange="previewLogoToko(this)">' +
     '<img id="previewLogoToko" src="' + escapeForumTeks(tokoPengaturan.logo_url) + '" style="display:' + (tokoPengaturan.logo_url ? 'block' : 'none') + ';width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;">' +
         '<small style="color:#888;">Kalau pilih file, file itu yang disimpan. Kalau tidak pilih file, link di atas yang dipakai. Kosongkan keduanya = foto Hero tetap foto lama / bawaan.</small>' +
-    '<label>Logo Admin + Logo Customer / Gambar 🍜 Di Samping Dashboard Admin & ANEKA SEMBAKO (link gambar, boleh dikosongkan)</label><input id="pgLogoAdmin" type="text" placeholder="https://..." value="' + escapeForumTeks(tokoPengaturan.logo_admin_url) + '">' +
+    '<label>Logo Admin + Logo Customer / Gambar 🍜 Di Samping Dashboard Admin & ANEKA MART (link gambar, boleh dikosongkan)</label><input id="pgLogoAdmin" type="text" placeholder="https://..." value="' + escapeForumTeks(tokoPengaturan.logo_admin_url) + '">' +
     '<label>Atau Upload Logo Admin + Logo Customer (dari HP / PC / Laptop / Tablet)</label><input id="pgLogoAdminFile" type="file" accept="image/*" onchange="previewLogoAdmin(this)">' +
     '<img id="previewLogoAdmin" src="' + escapeForumTeks(tokoPengaturan.logo_admin_url) + '" style="display:' + (tokoPengaturan.logo_admin_url ? 'block' : 'none') + ';width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;">' +
-    '<small style="color:#888;">1 gambar ini dipakai 2 tempat otomatis: di samping Dashboard Admin dan di samping ANEKA SEMBAKO di header customer. Kosongkan = kembali ke 🍜 di kedua tempat.</small>' +
+    '<small style="color:#888;">1 gambar ini dipakai 2 tempat otomatis: di samping Dashboard Admin dan di samping ANEKA MART di header customer. Kosongkan = kembali ke 🍜 di kedua tempat.</small>' +
     '<button class="btn-utama" type="button" onclick="simpanPengaturanAdmin()" style="margin-top:14px;">Simpan Pengaturan</button></div></div>' +
     '<div class="admin-card"><h2>Status Sekarang</h2><p>Nama: ' + escapeForumTeks(tokoPengaturan.nama_toko) + ' • Jam: ' + escapeForumTeks(tokoPengaturan.jam_buka) + ' • Status: ' + escapeForumTeks(tokoPengaturan.status_toko) + ' • WA: ' + escapeForumTeks(tokoPengaturan.wa_toko) + '</p>' +
     '<p>Kalau status Tutup Sementara, customer melihat banner merah di atas Hero dan tidak bisa buka Checkout.</p></div>';
@@ -2361,7 +2361,7 @@ async function balasPesanAdmin(idPesan){
   var teks = el.value.trim();
   if(teks.length < 3){ alert('Tulis balasan dulu (minimal 3 huruf)'); return; }
   if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ alert('Supabase belum siap'); return; }
-  var resBalas = await supabaseClient.from('pesan').insert([{nama:'Owner - ' + (tokoPengaturan.nama_toko || 'ANEKA SEMBAKO'), teks:teks, pengirim:'owner', dibalas:true}]);
+  var resBalas = await supabaseClient.from('pesan').insert([{nama:'Owner - ' + (tokoPengaturan.nama_toko || 'ANEKA MART'), teks:teks, pengirim:'owner', dibalas:true}]);
   if(resBalas.error){ alert('Gagal kirim balasan: ' + resBalas.error.message); return; }
   var resTandai = await supabaseClient.from('pesan').update({dibalas:true}).eq('id', idPesan);
   if(resTandai.error){ alert('Balasan terkirim, tapi gagal tandai sudah dibalas: ' + resTandai.error.message); }
@@ -2944,7 +2944,7 @@ async function selesaikanPesanan(){
       docPdf.setTextColor(255, 255, 255);
       docPdf.setFont('helvetica', 'bold');
       docPdf.setFontSize(18);
-      docPdf.text('ANEKA SEMBAKO', 105, 14, {align:'center'});
+      docPdf.text('ANEKA MART', 105, 14, {align:'center'});
       docPdf.setFont('helvetica', 'normal');
       docPdf.setFontSize(9);
       docPdf.text('STRUK PESANAN  |  Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung', 105, 22, {align:'center'});
@@ -3016,7 +3016,7 @@ async function selesaikanPesanan(){
       docPdf.setTextColor(130, 130, 130);
       docPdf.setFont('helvetica', 'normal');
       docPdf.setFontSize(9);
-      docPdf.text('Terima kasih sudah pesan di ANEKA SEMBAKO.', 105, yPdf, {align:'center'});
+      docPdf.text('Terima kasih sudah pesan di ANEKA MART.', 105, yPdf, {align:'center'});
       docPdf.text('Tunjukkan struk ini ke Owner saat ambil / terima pesanan.', 105, yPdf + 5, {align:'center'});
       var pdfBlob = docPdf.output('blob');
       pdfBlobUntukUpload = pdfBlob;
