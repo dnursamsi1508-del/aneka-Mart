@@ -470,14 +470,28 @@
   .wrapper .am-bottom-nav button.aktif{color:#D32F2F;}
 }
 /* PATCH BERANDA HP/TABLET - TAHAP 5 - SELESAI */
-/* PATCH BERANDA HP/TABLET - OPSIONAL - BANNER PROMO */
+/* PATCH BERANDA HP/TABLET - OPSIONAL - BANNER PROMO - DIPERKECIL */
 @media(max-width:900px){
-  .wrapper .am-banner{margin:0 2px 14px;border-radius:14px;padding:16px 14px;background:linear-gradient(90deg,#1B5E20,#2E7D32 55%,#FF8F00);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);}
-  .wrapper .am-banner small{font-size:11px;letter-spacing:1px;opacity:.9;}
-  .wrapper .am-banner b{display:block;font-size:17px;line-height:1.3;margin:4px 0 2px;}
-  .wrapper .am-banner span{font-size:12px;opacity:.95;}
-  .wrapper .am-banner i{display:inline-block;margin-top:8px;background:#fff;color:#D32F2F;font-style:normal;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px;}
+  .wrapper .am-banner{margin:0 2px 10px;border-radius:10px;padding:8px 12px;background:linear-gradient(90deg,#1B5E20,#2E7D32 55%,#FF8F00);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);text-align:center;}
+  .wrapper .am-banner b{display:block;font-size:13px;line-height:1.3;letter-spacing:.5px;}
 }
+/* PATCH BERANDA HP/TABLET - SLIDE PAKET HEMAT - MULAI */
+.am-paket-wrap{display:none;}
+@media(max-width:900px){
+  .wrapper #menu .am-paket-wrap{display:flex;align-items:center;gap:6px;margin:0 2px 14px;}
+  .wrapper #menu .am-paket-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 6px;flex:1;-webkit-overflow-scrolling:touch;}
+  .wrapper #menu .am-paket-track::-webkit-scrollbar{display:none;}
+  .wrapper #menu .am-paket-track .card{flex:0 0 160px !important;max-width:160px !important;scroll-snap-align:start;margin:0 !important;}
+  .wrapper #menu .am-paket-track .card img{height:105px !important;}
+  .wrapper #menu .am-paket-btn{flex-shrink:0;width:32px;height:32px;border:0;border-radius:50%;background:#D32F2F;color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  .wrapper #menu .am-paket-btn:active{transform:scale(.95);}
+  .wrapper #menu .am-paket-kosong{flex:1;text-align:center;color:#888;font-size:12px;padding:10px 0;}
+}
+@media(min-width:601px) and (max-width:900px){
+  .wrapper #menu .am-paket-track .card{flex:0 0 210px !important;max-width:210px !important;}
+  .wrapper #menu .am-paket-track .card img{height:130px !important;}
+}
+/* PATCH BERANDA HP/TABLET - SLIDE PAKET HEMAT - SELESAI */
 </style>
 </head>
 <body>
@@ -517,13 +531,17 @@
       <button type="button" onclick="hapusCariMenu()"><div class="am-kat-ikon">✨</div><span>Lihat Semua</span></button>
     </div>
     <!-- PATCH BERANDA HP/TABLET - TAHAP 2 - SELESAI -->
-    <!-- PATCH BERANDA HP/TABLET - OPSIONAL - BANNER PROMO -->
+    <!-- PATCH BERANDA HP/TABLET - OPSIONAL - BANNER PROMO - DIPERKECIL -->
     <div class="am-banner" onclick="document.getElementById('inputCariMenu').value='paket';filterMenu()">
-      <small>PROMO PAKET HEMAT 4 IN 1</small>
-      <b>Diskon Dahsyat • Lebih Hemat, Lebih Lengkap!</b>
-      <span>Telur • Beras • Minyak • Indomie — klik untuk lihat paket</span><br>
-      <i>LIHAT PAKET ➤</i>
+      <b>Promo Paket Hemat</b>
     </div>
+    <!-- PATCH BERANDA HP/TABLET - SLIDE PAKET HEMAT - MULAI -->
+    <div class="am-paket-wrap">
+      <button class="am-paket-btn" type="button" onclick="geserSliderPaket(-1)">‹</button>
+      <div class="am-paket-track" id="sliderPaketTrack"></div>
+      <button class="am-paket-btn" type="button" onclick="geserSliderPaket(1)">›</button>
+    </div>
+    <!-- PATCH BERANDA HP/TABLET - SLIDE PAKET HEMAT - SELESAI -->
     <div id="menuKosong">😢 Produk tidak ditemukan.<br>Coba kata lain, contoh: ayam, baso, telur, pedas.</div>
     <div class="menu-grid">
     </div>
@@ -1002,7 +1020,10 @@ function zonaDariJarak(km){
 }
 async function hitungOngkirEkspedisi(){
   var porsiNum = parseInt(document.getElementById('ckPorsi').value.trim()) || 1;
-  ckBeratGram = (porsiNum * 500) + 100;
+  var menuBerat = daftarMenu.find(function(m){ return m.nama === document.getElementById('ckMenu').value; });
+  var beratPerPorsi = menuBerat ? (parseInt(menuBerat.berat_gram || menuBerat.beratGram || 0) || 0) : 0;
+  if(beratPerPorsi <= 0){ beratPerPorsi = 500; }
+  ckBeratGram = (porsiNum * beratPerPorsi) + 100;
   ckZona = zonaDariJarak(ckJarakKm || 0);
   var beratKg = Math.max(1, Math.ceil(ckBeratGram / 1000));
   var tarifPerKg = 15000;
@@ -1380,6 +1401,40 @@ function geserSliderTentang(arah){
   var langkah = kartuPertama ? kartuPertama.offsetWidth + 16 : t.clientWidth;
   t.scrollBy({left:arah * 276, behavior:'smooth'});
 }
+/* PATCH BERANDA HP/TABLET - SLIDE PAKET HEMAT - MULAI */
+function renderSliderPaketHemat(){
+  var track=document.getElementById('sliderPaketTrack');
+  if(!track){ return; }
+  track.innerHTML='';
+  var daftar=(typeof daftarMenu!=='undefined'&&daftarMenu)?daftarMenu:[];
+  var paket=[];
+  daftar.forEach(function(m,i){
+    if(m.aktif===false){ return; }
+    var teks=((m.namaOnly||'')+' '+(m.desk||'')).toLowerCase();
+    if(teks.indexOf('paket')>=0){ paket.push({m:m,i:i}); }
+  });
+  if(!paket.length){ track.innerHTML='<div class="am-paket-kosong">Belum ada produk Paket Hemat.</div>'; return; }
+  paket.forEach(function(item){
+    var m=item.m; var i=item.i;
+    var tagHtml='';
+    if((m.namaOnly||'').indexOf('Ayam')>=0){ tagHtml='<span class="tag best">Best Seller</span>'; }
+    else if((m.namaOnly||'').indexOf('Baso')>=0){ tagHtml='<span class="tag pedas">Pedas</span>'; }
+    else if((m.namaOnly||'').indexOf('Telur')>=0){ tagHtml='<span class="tag fav">Favorit</span>'; }
+    var hargaAkhir=hargaDiskonMenu(m);
+    var hargaHtml=(m.diskon||0)>0?'<div class="harga"><span style="text-decoration:line-through;color:#999;font-size:14px;">Rp '+(m.harga||0).toLocaleString('id-ID')+'</span> Rp '+hargaAkhir.toLocaleString('id-ID')+' <span style="background:#D32F2F;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;">-'+m.diskon+'%</span></div>':'<div class="harga">Rp '+(m.harga||0).toLocaleString('id-ID')+'</div>';
+    var div=document.createElement('div'); div.className='card';
+    div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4>'+m.namaOnly+'</h4>'+hargaHtml+'<div class="stok'+(m.stok<=0?' habis':'')+'">Stok: '+m.stok+'</div>'+tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
+    track.appendChild(div);
+  });
+}
+function geserSliderPaket(arah){
+  var t=document.getElementById('sliderPaketTrack');
+  if(!t){ return; }
+  var kartuPertama=t.querySelector('.card');
+  var langkah=kartuPertama?kartuPertama.offsetWidth+10:t.clientWidth;
+  t.scrollBy({left:arah*langkah,behavior:'smooth'});
+}
+/* PATCH BERANDA HP/TABLET - SLIDE PAKET HEMAT - SELESAI */
 function bukaHalamanTentangKami(){
   document.querySelector('.wrapper').style.display = 'none';
   document.getElementById('halamanDetail').style.display = 'none';
@@ -2991,6 +3046,7 @@ function checkoutMenuStatis(namaMenu){
 function tampilStok(){
   renderMenuGrid();
   renderSliderTentangKami();
+  renderSliderPaketHemat();
   var opt=document.getElementById('ckMenu');
   if(opt){
     var cur=opt.value;
