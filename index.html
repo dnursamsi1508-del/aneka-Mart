@@ -353,6 +353,12 @@
   #halamanTentangKami .about{margin:0 24px;padding:40px;border-radius:18px;}
   /* GRADASI HITAM - KUNING - hanya Profil Toko, Beranda tidak kena */
   #halamanTentangKami .hero-text h2, #halamanTentangKami .hero-text h2 span{background:linear-gradient(95deg,#111111 0%,#FFC107 38%,#FFE135 50%,#FF9D00 62%,#111111 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  /* PERBAIKAN ANEKA MART SEJAJAR 1 BARIS - hanya Profil Toko */
+  #halamanTentangKami .hero-text h2{white-space:nowrap;font-size:clamp(28px,8vw,48px);}
+  @media(max-width:900px){
+    #halamanTentangKami .hero-text{padding:24px 16px;}
+    #halamanTentangKami .hero-text h2{font-size:clamp(30px,10vw,42px);line-height:1.15;}
+  }
   #halamanTentangKami .hero-text p{background:linear-gradient(90deg,#111111 0%,#8A6D00 35%,#FFC107 50%,#8A6D00 65%,#111111 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:700;}
   #halamanTentangKami .about-text h3{background:linear-gradient(95deg,#111111 0%,#FFC107 40%,#FFE135 50%,#FF9D00 60%,#111111 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
   #halamanTentangKami #tentangNamaToko{background:linear-gradient(90deg,#111111 0%,#6E5600 30%,#C79A00 50%,#6E5600 70%,#111111 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:600;}
@@ -580,12 +586,12 @@
     </div>
     <div class="hero-text">
       <h2>ANEKA <span>MART</span></h2>
-      <p>Memberikan Kualitas terbaik dalam setiap kebutuhan komputer anda.</p>
+      <p>Memberikan Kualitas terbaik dalam setiap kebutuhan keluarga anda.</p>
 <a href="javascript:void(0)" onclick="bukaWaOwnerProfil()" class="btn-wa"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Chat Via Whatsapp</a>
       <div class="badges">
-        <div class="badge">🔥 Computer</div>
-        <div class="badge">⚡ Laptop</div>
-        <div class="badge">💯 Sparepart</div>
+        <div class="badge">Sembako</div>
+        <div class="badge">Makanan</div>
+        <div class="badge">Minuman</div>
       </div>
     </div>
   </section>
@@ -603,7 +609,7 @@
   <section class="about" id="tentang">
     <div class="about-text">
       <h3>Tentang Kami</h3>
-      <p id="tentangNamaToko">Analog Komputer AKM adalah toko komputer terpercaya di Bandung yang menyediakan solusi lengkap untuk kebutuhan PC, Laptop, dan Komponen Anda.Berdiri dengan visi menjadi pusat teknologi terdepan, kami berkomitmen memberikan produk original, harga jujur, dan pelayanan profesional.</p>
+      <p id="tentangNamaToko">Aneka Mart adalah toko Kebutuhan Keluarga terpercaya di Bandung yang menyediakan solusi lengkap untuk kebutuhan keluarga Anda.Berdiri dengan visi menjadi pusat Belanja terdepan, kami berkomitmen memberikan produk original, harga jujur, dan pelayanan profesional.</p>
 <div class="sosmed-tentang" id="sosmedTentang">
   <a id="sosmedTiktok" href="#" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/TikTok_logo.svg" alt="TikTok"> TikTok</a>
   <a id="sosmedFacebook" href="#" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg" alt="Facebook"> Facebook</a>
@@ -1902,7 +1908,7 @@ function terapkanPengaturanToko(){
   var adminNamaEl = document.getElementById('adminNamaToko');
   if(adminNamaEl){ adminNamaEl.textContent = namaToko + ' • Buka ' + tokoPengaturan.jam_buka; }
   var tentangEl = document.getElementById('tentangNamaToko');
-  if(tentangEl){ tentangEl.textContent = namaToko + ' AKM adalah toko komputer terpercaya di Bandung yang menyediakan solusi lengkap untuk kebutuhan PC, Laptop, dan Komponen Anda.Berdiri dengan visi menjadi pusat teknologi terdepan, kami berkomitmen memberikan produk original, harga jujur, dan pelayanan profesional.'; }
+  if(tentangEl){ tentangEl.textContent = namaToko + ' adalah toko Kebutuhan Keluarga terpercaya di Bandung yang menyediakan solusi lengkap untuk kebutuhan keluarga Anda.Berdiri dengan visi menjadi pusat Belanja terdepan, kami berkomitmen memberikan produk original, harga jujur, dan pelayanan profesional.'; }
   var footerNamaEl = document.getElementById('footerNamaToko');
   if(footerNamaEl){ footerNamaEl.textContent = '© 2026 ' + namaToko + ' — TOKO TERPERCAYA UNTUK KEBUTUHAN HARIAN ANDA'; }
     var forumNamaEl = document.getElementById('forumNamaToko');
