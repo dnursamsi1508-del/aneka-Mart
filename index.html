@@ -392,6 +392,92 @@
 .ringkasan-baris .track{flex:1;height:8px;background:#eee;border-radius:999px;overflow:hidden;}
 .ringkasan-baris .fill{height:100%;background:#FFB300;border-radius:999px;width:0%;}
 .ringkasan-baris .jml{width:28px;text-align:right;font-weight:700;}
+/* PATCH BERANDA HP/TABLET - SHOPEE STYLE - MULAI - TAHAP 2: HEADER + SEARCH + KATEGORI - Hanya .wrapper, Desktop >900px tidak kena */
+@media(max-width:900px){
+  .wrapper{margin:0 auto;border-radius:0;box-shadow:none;}
+  .wrapper header{position:sticky;top:0;z-index:900;background:linear-gradient(90deg,#FF8F00,#FF6D00);padding:10px 12px;gap:10px;}
+  .wrapper .logo{color:#fff !important;font-size:17px;}
+  .wrapper .logo span{color:#fff !important;}
+  .wrapper .logo::before{display:none;}
+  .wrapper .logo-gambar{width:28px;height:28px;background:#fff;}
+  .wrapper .hamburger{color:#fff;}
+  /* Search lama tetap di tempatnya, tapi tampil seperti search Shopee di bawah header */
+  .wrapper #menu{padding:12px 12px 0;}
+  .wrapper .cari-menu-wrap{max-width:100%;margin:0 0 8px;border:0;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .wrapper #inputCariMenu{font-size:14px;}
+  .wrapper #inputCariMenu::placeholder{color:#999;}
+  .wrapper .sub{display:none;}
+  .wrapper #hasilCariMenu{margin:0 0 8px;min-height:0;}
+  /* Kategori bulat */
+  .am-kategori{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;padding:6px 2px 14px;text-align:center;}
+  .am-kategori button{border:0;background:none;cursor:pointer;padding:0;font-family:inherit;}
+  .am-kategori .am-kat-ikon{width:48px;height:48px;margin:0 auto 5px;border-radius:50%;background:#FFF3E0;border:1px solid #FFE0B2;display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .am-kategori button:active .am-kat-ikon{background:#FFE0B2;}
+  .am-kategori span{font-size:11px;font-weight:600;color:#333;line-height:1.2;display:block;}
+}
+@media(min-width:601px) and (max-width:900px){
+  .wrapper .am-kategori{grid-template-columns:repeat(8,1fr);overflow-x:auto;}
+  .wrapper .am-kategori button{min-width:64px;}
+}
+@media(max-width:480px){
+  .wrapper .am-kategori .am-kat-ikon{width:44px;height:44px;font-size:20px;}
+}
+/* PATCH BERANDA HP/TABLET - TAHAP 2 - SELESAI */
+/* PATCH BERANDA HP/TABLET - SHOPEE STYLE - MULAI - TAHAP 4: GRID PRODUK 2 KOLOM - Hanya .wrapper #menu, Desktop >900px tidak kena */
+@media(max-width:900px){
+  /* Judul section di atas grid, tanpa ubah HTML */
+  .wrapper #menu{padding:12px 10px 16px;}
+  .wrapper #menu .menu-grid{display:grid !important;grid-template-columns:repeat(2,1fr) !important;gap:10px !important;align-items:stretch;}
+  /* Card ala Shopee - hanya di Beranda, slider Tentang Kami tidak kena karena beda ID */
+  .wrapper #menu .card{padding:8px !important;border-radius:12px !important;box-shadow:0 2px 8px rgba(0,0,0,.07) !important;text-align:left !important;display:flex;flex-direction:column;}
+  .wrapper #menu .card img{height:115px !important;object-fit:cover;border-radius:8px !important;margin-bottom:8px !important;}
+  .wrapper #menu .card h4{font-size:12px !important;line-height:1.35 !important;min-height:32px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px !important;text-align:left;}
+  .wrapper #menu .card p{font-size:11px !important;margin-bottom:6px !important;}
+  /* Harga: override span inline 14px dari JS, tanpa ubah JS */
+  .wrapper #menu .card .harga{font-size:14px !important;line-height:1.4;}
+  .wrapper #menu .card .harga span{font-size:11px !important;}
+  .wrapper #menu .card .harga span:last-child{font-size:10px !important;padding:1px 6px !important;}
+  .wrapper #menu .card .stok{font-size:11px !important;margin-top:6px !important;}
+  .wrapper #menu .card .tag{font-size:10px !important;padding:3px 8px !important;margin-top:6px;}
+  /* Tombol Checkout & + Keranjang tetap, hanya diperkecil */
+  .wrapper #menu .card .menu-actions{gap:6px !important;margin-top:auto !important;padding-top:8px;}
+  .wrapper #menu .card .btn-checkout-menu,
+  .wrapper #menu .card .btn-keranjang{padding:8px 4px !important;font-size:11px !important;border-radius:8px !important;white-space:nowrap;}
+  .wrapper #menu #menuKosong{font-size:13px;}
+}
+@media(min-width:601px) and (max-width:900px){
+  .wrapper #menu{padding:14px 14px 18px;}
+  .wrapper #menu .menu-grid{grid-template-columns:repeat(3,1fr) !important;gap:14px !important;}
+  .wrapper #menu .card img{height:140px !important;}
+  .wrapper #menu .card h4{font-size:13px !important;}
+  .wrapper #menu .card .harga{font-size:15px !important;}
+}
+@media(min-width:801px) and (max-width:900px){
+  .wrapper #menu .menu-grid{grid-template-columns:repeat(4,1fr) !important;}
+}
+/* PATCH BERANDA HP/TABLET - TAHAP 4 - SELESAI */
+/* PATCH BERANDA HP/TABLET - SHOPEE STYLE - MULAI - TAHAP 5: BOTTOM NAV + FOOTER - Hanya HP/Tablet, Desktop tidak kena */
+.am-bottom-nav{display:none;}
+@media(max-width:900px){
+  /* Footer Beranda saja yang dikasih ruang, footer halaman lain tidak kena */
+  .wrapper #kontak{padding:24px 16px 90px !important;}
+  .wrapper #kontak .footer-grid{gap:16px;}
+  .wrapper #kontak .map{height:180px;}
+  /* Bottom Nav */
+  .wrapper .am-bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:800;background:#fff;border-top:1px solid #eee;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -2px 10px rgba(0,0,0,.06);}
+  .wrapper .am-bottom-nav button{border:0;background:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;color:#777;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;min-width:56px;}
+  .wrapper .am-bottom-nav button .am-nav-ikon{font-size:20px;line-height:1;}
+  .wrapper .am-bottom-nav button.aktif{color:#D32F2F;}
+}
+/* PATCH BERANDA HP/TABLET - TAHAP 5 - SELESAI */
+/* PATCH BERANDA HP/TABLET - OPSIONAL - BANNER PROMO */
+@media(max-width:900px){
+  .wrapper .am-banner{margin:0 2px 14px;border-radius:14px;padding:16px 14px;background:linear-gradient(90deg,#1B5E20,#2E7D32 55%,#FF8F00);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);}
+  .wrapper .am-banner small{font-size:11px;letter-spacing:1px;opacity:.9;}
+  .wrapper .am-banner b{display:block;font-size:17px;line-height:1.3;margin:4px 0 2px;}
+  .wrapper .am-banner span{font-size:12px;opacity:.95;}
+  .wrapper .am-banner i{display:inline-block;margin-top:8px;background:#fff;color:#D32F2F;font-style:normal;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px;}
+}
 </style>
 </head>
 <body>
@@ -419,6 +505,25 @@
     </div>
     <p class="sub">cari produk disini</p>
     <p id="hasilCariMenu"></p>
+    <!-- PATCH BERANDA HP/TABLET - SHOPEE STYLE - MULAI - TAHAP 2: KATEGORI -->
+    <div class="am-kategori">
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='beras';filterMenu()"><div class="am-kat-ikon">🍚</div><span>Beras</span></button>
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='minyak';filterMenu()"><div class="am-kat-ikon">🫗</div><span>Minyak Goreng</span></button>
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='gula';filterMenu()"><div class="am-kat-ikon">🍬</div><span>Gula</span></button>
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='indomie';filterMenu()"><div class="am-kat-ikon">🍜</div><span>Mi Instan</span></button>
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='telur';filterMenu()"><div class="am-kat-ikon">🥚</div><span>Telur</span></button>
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='paket';filterMenu()"><div class="am-kat-ikon">📦</div><span>Paket Hemat</span></button>
+      <button type="button" onclick="document.getElementById('inputCariMenu').value='paket';filterMenu()"><div class="am-kat-ikon">🏷️</div><span>Promo</span></button>
+      <button type="button" onclick="hapusCariMenu()"><div class="am-kat-ikon">✨</div><span>Lihat Semua</span></button>
+    </div>
+    <!-- PATCH BERANDA HP/TABLET - TAHAP 2 - SELESAI -->
+    <!-- PATCH BERANDA HP/TABLET - OPSIONAL - BANNER PROMO -->
+    <div class="am-banner" onclick="document.getElementById('inputCariMenu').value='paket';filterMenu()">
+      <small>PROMO PAKET HEMAT 4 IN 1</small>
+      <b>Diskon Dahsyat • Lebih Hemat, Lebih Lengkap!</b>
+      <span>Telur • Beras • Minyak • Indomie — klik untuk lihat paket</span><br>
+      <i>LIHAT PAKET ➤</i>
+    </div>
     <div id="menuKosong">😢 Produk tidak ditemukan.<br>Coba kata lain, contoh: ayam, baso, telur, pedas.</div>
     <div class="menu-grid">
     </div>
@@ -439,6 +544,15 @@
     </div>
 <p id="footerNamaToko" style="text-align:center;margin-top:20px;font-size:13px;cursor:pointer;" onclick="ketukAdminRahasia()">© 2026 ANEKA MART — TOKO TERPERCAYA UNTUK KEBUTUHAN HARIAN ANDA</p>
   </footer>
+  <!-- PATCH BERANDA HP/TABLET - SHOPEE STYLE - MULAI - TAHAP 5: BOTTOM NAV -->
+  <nav class="am-bottom-nav">
+    <button type="button" class="aktif" onclick="kembaliKeBeranda()"><span class="am-nav-ikon">🏠</span><span>Beranda</span></button>
+    <button type="button" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})"><span class="am-nav-ikon">🗂️</span><span>Kategori</span></button>
+    <button type="button" onclick="bukaHalamanKeranjang()"><span class="am-nav-ikon">🛒</span><span>Keranjang</span></button>
+    <button type="button" onclick="bukaHalamanForum()"><span class="am-nav-ikon">💬</span><span>Chat</span></button>
+    <button type="button" onclick="bukaHalamanLacakPesanan()"><span class="am-nav-ikon">📦</span><span>Akun</span></button>
+  </nav>
+  <!-- PATCH BERANDA HP/TABLET - TAHAP 5 - SELESAI -->
 </div>
 <div id="halamanTentangKami">
   <button class="btn-kembali-tentang" type="button" onclick="kembaliDariTentangKami()">← Kembali ke Beranda</button>
