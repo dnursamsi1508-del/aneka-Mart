@@ -228,6 +228,8 @@
   .footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;}
   .footer-grid a{color:#FFECB3;text-decoration:none;}
   .map{width:100%;min-width:260px;height:220px;border-radius:10px;display:block;border:0;}
+
+#halamanAlamat{display:none;max-width:640px;margin:0 auto;padding:20px 16px 40px;background:#FFF8E1;min-height:100vh;}
   
 #halamanCheckout{display:none;max-width:640px;margin:0 auto;padding:20px 16px 40px;background:#FFF8E1;min-height:100vh;}
 .checkout-head{margin:6px 0 16px;text-align:left;}
@@ -786,15 +788,9 @@
     <label>Nomor WhatsApp</label>
     <input id="ckWA" type="tel" placeholder="Contoh: 0812-xxxx-xxxx">
     <label>Alamat Lengkap</label>
-    <textarea id="ckAlamat" placeholder="Nama jalan, nomor rumah, patokan, kecamatan"></textarea>
-    <label>Link Google Map</label>
-    <input id="ckMap" type="text" placeholder="Paste link Google Maps / Shareloc dari WA">
-    <div class="hint">Boleh dikosongkan kalau pilih Ambil ke Kedai.</div>
-    <button class="btn-pilih" type="button" onclick="kirimLokasiSaya()">📍 Kirim Lokasi Saya (GPS)</button>
-    <div id="txtGpsStatus" class="hint">Tidak perlu cari angka koordinat. Klik tombol ini, klik Izinkan, lokasi kamu keisi otomatis.</div>
-    <label>Jarak (km) - Isi Manual Kalau Link Tidak Terbaca</label>
-    <input id="ckJarakManual" type="number" min="0" step="0.1" placeholder="Contoh: 3.2 - kosongkan kalau link ada koordinat">
-    <div class="hint">Kalau link Maps ada @-6.xxx,107.xxx, jarak jalan otomatis dihitung. Kalau link pendek (maps.app.goo.gl) dan tidak terbaca, isi jarak manual di sini.</div>
+    <button class="btn-pilih" type="button" onclick="bukaHalamanAlamat()">📍 Isi Alamat Lengkap</button>
+    <div id="txtAlamatRingkas" class="hint">Belum ada alamat tersimpan. Klik Isi Alamat Lengkap dulu.</div>
+    <textarea id="ckAlamat" style="display:none;"></textarea>
     <label>Ongkir</label>
     <input id="ckOngkirTampil" type="text" readonly placeholder="Otomatis setelah pilih Antar / Ambil">
     <div id="boxCekRute" style="display:none;margin-top:6px;"><a id="linkCekRute" href="#" target="_blank">Cek Rute di Google Maps ➤</a></div>
@@ -802,14 +798,8 @@
     <select id="ckMenu">
       <option value="">-- Klik untuk pilih menu --</option>
     </select>
-    <label>Porsi</label>
-    <input id="ckPorsi" type="number" min="1" placeholder="Ketik jumlah porsi, contoh: 1 / 2 / 3">
-    <label>Pembayaran</label>
-    <select id="ckBayarAwal">
-      <option value="">-- Klik untuk pilih pembayaran --</option>
-      <option value="Transfer Bank">Transfer Bank</option>
-      <option value="QRIS">QRIS</option>
-    </select>
+    <label>Quantity (Qty)</label>
+    <input id="ckPorsi" type="number" min="1" placeholder="Ketik Quantity (Qty), contoh: 1 / 2 / 3">
     <label>Kurir / Jasa Ekspedisi</label>
     <select id="ckKurir">
       <option value="">-- Klik untuk pilih kurir --</option>
@@ -822,6 +812,7 @@
       <option value="Paxel">Paxel</option>
     </select>
     <div class="hint">Wajib kalau pilih Antar ke Lokasi. Kalau Ambil ke Kedai, otomatis jadi Ambil Sendiri.</div>
+    <div id="boxLayananEkspedisi">
     <label>Layanan Ekspedisi</label>
     <select id="ckLayanan">
       <option value="">-- Klik untuk pilih layanan --</option>
@@ -832,10 +823,21 @@
       <option value="Sameday">Sameday</option>
     </select>
     <div class="hint">Untuk Gosend / GrabExpress / Kurir Toko, Layanan boleh dikosongkan, ongkir tetap pakai jarak. Untuk JNE / J&T / SiCepat / Paxel, Layanan wajib diisi.</div>
+    </div>
     <button class="btn-utama" type="button" onclick="bukaOpsiAntar()">Pesan Sekarang ▼</button>
     <div id="opsiAntar" style="display:none;">
       <button class="btn-pilih" type="button" onclick="pilihAntar('Antar ke Lokasi')">🛵 Antar ke Lokasi</button>
       <button class="btn-pilih" type="button" onclick="pilihAntar('Ambil ke Toko')">🏪 Ambil ke Toko</button>
+    </div>
+    <div id="boxLokasiAntar" style="display:none;">
+    <label>Link Google Map</label>
+    <input id="ckMap" type="text" placeholder="Paste link Google Maps / Shareloc dari WA">
+    <div class="hint">Boleh dikosongkan kalau pilih Ambil ke Kedai.</div>
+    <button class="btn-pilih" type="button" onclick="kirimLokasiSaya()">📍 Kirim Lokasi Saya (GPS)</button>
+    <div id="txtGpsStatus" class="hint">Tidak perlu cari angka koordinat. Klik tombol ini, klik Izinkan, lokasi kamu keisi otomatis.</div>
+    <label>Jarak (km) - Isi Manual Kalau Link Tidak Terbaca</label>
+    <input id="ckJarakManual" type="number" min="0" step="0.1" placeholder="Contoh: 3.2 - kosongkan kalau link ada koordinat">
+    <div class="hint">Kalau link Maps ada @-6.xxx,107.xxx, jarak jalan otomatis dihitung. Kalau link pendek (maps.app.goo.gl) dan tidak terbaca, isi jarak manual di sini.</div>
     </div>
     <div id="boxBayar" style="display:none;">
       <label>Pengiriman: <span id="txtAntar">-</span></label>
@@ -865,6 +867,31 @@
       <button class="btn-utama hijau" type="button" onclick="selesaikanPesanan()">✅ Selesaikan Pesanan</button>
       <div class="hint" style="text-align:center;">Klik Selesaikan Pesanan, struk PDF langsung terkirim ke Dashboard Admin - Pesanan. Tidak perlu kirim WA lagi.</div>
     </div>
+  </div>
+</div>
+
+<div id="halamanAlamat">
+  <button class="btn-kembali-detail" type="button" onclick="kembaliKeCheckoutDariAlamat()">← Kembali ke Checkout</button>
+  <div class="checkout-head">
+    <h1>Isi Alamat Lengkap</h1>
+    <p>Alamat Bandung Raya untuk deteksi jarak dan estimasi ongkir</p>
+  </div>
+  <div class="checkout">
+    <label>Alamat Lengkap (Bandung Raya)</label>
+    <input id="ckJalan" type="text" placeholder="Nama jalan / kawasan, blok, nomor rumah, RT/RW, patokan">
+    <label>Provinsi</label>
+    <select id="ckProvinsi"><option value="32">Jawa Barat</option></select>
+    <label>Kota / Kabupaten</label>
+    <select id="ckKota" onchange="pilihKotaAlamat()"><option value="">-- Pilih Kota / Kabupaten --</option><option value="3273">Kota Bandung</option><option value="3204">Kabupaten Bandung</option><option value="3217">Kabupaten Bandung Barat</option><option value="3277">Kota Cimahi</option></select>
+    <label>Kecamatan</label>
+    <select id="ckKecamatan" onchange="pilihKecamatanAlamat()"><option value="">-- Pilih Kota / Kabupaten dulu --</option></select>
+    <label>Desa / Kelurahan</label>
+    <select id="ckDesa"><option value="">-- Pilih Kecamatan dulu --</option></select>
+    <label>Kode Pos</label>
+    <input id="ckKodePos" type="text" placeholder="Terisi otomatis setelah Save, boleh dikoreksi">
+    <button class="btn-pilih" type="button" onclick="saveAlamatBandungRaya()">💾 Save Alamat Anda</button>
+    <div id="txtAlamatStatus" class="hint">Isi alamat Bandung Raya lalu klik Save, jarak dan estimasi ongkir terdeteksi otomatis. Di luar Bandung Raya pakai ekspedisi JNE/J&T/SiCepat/Paxel. Data peta © OpenStreetMap contributors.</div>
+    <button class="btn-utama" type="button" onclick="kembaliKeCheckoutDariAlamat()">Kembali ke Checkout ➤</button>
   </div>
 </div>
 
@@ -979,6 +1006,49 @@ function kirimLokasiSaya(){
     alert('Lokasi tidak diizinkan / GPS tidak ketemu. Isi Jarak (km) manual saja, contoh: 3.2');
   }, {enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
+function namaPilihanAlamat(id){ var el=document.getElementById(id); return el&&el.selectedIndex>=0?el.options[el.selectedIndex].text:''; }
+function isiDropdownAlamat(id,daftar,placeholder){ var el=document.getElementById(id); el.innerHTML='<option value="">'+placeholder+'</option>'; daftar.forEach(function(d){ var o=document.createElement('option'); o.value=d.id; o.textContent=d.name; el.appendChild(o); }); }
+async function ambilWilayahAlamat(url){ var res=await fetch(url); if(!res.ok) throw new Error('wilayah'); return await res.json(); }
+async function pilihKotaAlamat(){ isiDropdownAlamat('ckKecamatan',[],'-- Memuat kecamatan... --'); isiDropdownAlamat('ckDesa',[],'-- Pilih Kecamatan dulu --'); var kota=document.getElementById('ckKota').value; if(!kota){ isiDropdownAlamat('ckKecamatan',[],'-- Pilih Kota / Kabupaten dulu --'); return; } try{ isiDropdownAlamat('ckKecamatan',await ambilWilayahAlamat('https://www.emsifa.com/api-wilayah-indonesia/api/districts/'+kota+'.json'),'-- Pilih Kecamatan --'); }catch(e){ alert('Data kecamatan gagal dimuat, cek internet lalu pilih Kota/Kabupaten lagi.'); } }
+async function pilihKecamatanAlamat(){ isiDropdownAlamat('ckDesa',[],'-- Memuat desa/kelurahan... --'); var kec=document.getElementById('ckKecamatan').value; if(!kec){ isiDropdownAlamat('ckDesa',[],'-- Pilih Kecamatan dulu --'); return; } try{ isiDropdownAlamat('ckDesa',await ambilWilayahAlamat('https://www.emsifa.com/api-wilayah-indonesia/api/villages/'+kec+'.json'),'-- Pilih Desa / Kelurahan --'); }catch(e){ alert('Data desa/kelurahan gagal dimuat, cek internet lalu pilih Kecamatan lagi.'); } }
+async function saveAlamatBandungRaya(){
+  var jalan=document.getElementById('ckJalan').value.trim();
+  if(!jalan){alert('Isi Nama jalan / kawasan, blok, nomor rumah, RT/RW dulu');return;}
+  if(!document.getElementById('ckKota').value){alert('Pilih Kota / Kabupaten Bandung Raya dulu');return;}
+  if(!document.getElementById('ckKecamatan').value){alert('Pilih Kecamatan dulu');return;}
+  if(!document.getElementById('ckDesa').value){alert('Pilih Desa / Kelurahan dulu');return;}
+  var statusEl=document.getElementById('txtAlamatStatus');
+  var alamat=jalan+', '+namaPilihanAlamat('ckDesa')+', Kec. '+namaPilihanAlamat('ckKecamatan')+', '+namaPilihanAlamat('ckKota')+', Jawa Barat'+(document.getElementById('ckKodePos').value.trim()?' '+document.getElementById('ckKodePos').value.trim():'');
+  document.getElementById('ckAlamat').value=alamat;
+  if(statusEl){statusEl.textContent='Mencari titik alamat dan jarak tempuh...';}
+  try{
+    var jalanBersih=jalan.replace(/RT\s*\d+\s*\/?\s*RW\s*\d+/gi,'').replace(/\bNo\.?\s*\d+\w*/gi,'').replace(/\s+/g,' ').trim();
+    var daftarCari=[jalanBersih+', '+namaPilihanAlamat('ckDesa')+', '+namaPilihanAlamat('ckKecamatan')+', '+namaPilihanAlamat('ckKota')+', Jawa Barat, Indonesia', namaPilihanAlamat('ckDesa')+', '+namaPilihanAlamat('ckKecamatan')+', '+namaPilihanAlamat('ckKota')+', Jawa Barat, Indonesia', namaPilihanAlamat('ckKecamatan')+', '+namaPilihanAlamat('ckKota')+', Jawa Barat, Indonesia'];
+    var daftarTingkat=['titik jalan','titik desa/kelurahan','titik kecamatan'];
+    var data=null; var tingkatTitik='';
+    for(var iCari=0;iCari<daftarCari.length;iCari++){
+      if(iCari>0){ await new Promise(function(r){setTimeout(r,1100);}); }
+      var res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=id&addressdetails=1&q='+encodeURIComponent(daftarCari[iCari]));
+      data=await res.json();
+      if(data&&data[0]){ tingkatTitik=daftarTingkat[iCari]; break; }
+    }
+    if(!data||!data[0]){ if(statusEl){statusEl.textContent='Alamat tersimpan, tapi titiknya tidak ketemu. Koreksi pakai GPS / Link Google Map di tombol Antar ke Lokasi.';} simpanAlamatBrowser(null,null); return; }
+    ckCustLat=parseFloat(data[0].lat); ckCustLng=parseFloat(data[0].lon);
+    if(data[0].address&&data[0].address.postcode&&!document.getElementById('ckKodePos').value.trim()){ document.getElementById('ckKodePos').value=data[0].address.postcode; document.getElementById('ckAlamat').value=alamat+' '+data[0].address.postcode; }
+    document.getElementById('ckMap').value='https://www.google.com/maps/@'+ckCustLat+','+ckCustLng+',17z';
+    document.getElementById('ckJarakManual').value='';
+    var jarakKm=hitungJarakGarisLurusKm(KEDAI_LAT,KEDAI_LNG,ckCustLat,ckCustLng);
+    try{ var resOsrm=await fetch('https://router.project-osrm.org/route/v1/driving/'+KEDAI_LNG+','+KEDAI_LAT+';'+ckCustLng+','+ckCustLat+'?overview=false'); var dataOsrm=await resOsrm.json(); if(dataOsrm&&dataOsrm.routes&&dataOsrm.routes[0]&&dataOsrm.routes[0].distance){ jarakKm=dataOsrm.routes[0].distance/1000; } }catch(e){}
+    if(statusEl){statusEl.textContent='Alamat tersimpan. Jarak terdeteksi ± '+jarakKm.toFixed(1)+' km dari '+tingkatTitik+', estimasi ongkir Rp '+ongkirDariJarak(jarakKm).toLocaleString('id-ID')+'. Cek titiknya lewat Cek Rute setelah pilih Antar ke Lokasi.';}
+    simpanAlamatBrowser(ckCustLat,ckCustLng);
+  }catch(e){ if(statusEl){statusEl.textContent='Alamat tersimpan, tapi deteksi jarak gagal. Koreksi pakai GPS / Link Google Map di tombol Antar ke Lokasi.';} simpanAlamatBrowser(null,null); }
+}
+function simpanAlamatBrowser(lat,lng){ try{ localStorage.setItem('alamatBandungRaya',JSON.stringify({jalan:document.getElementById('ckJalan').value,kota:document.getElementById('ckKota').value,kecamatan:document.getElementById('ckKecamatan').value,desa:document.getElementById('ckDesa').value,kodePos:document.getElementById('ckKodePos').value,alamat:document.getElementById('ckAlamat').value,lat:lat,lng:lng})); }catch(e){} }
+async function muatAlamatTersimpan(){ try{ var a=JSON.parse(localStorage.getItem('alamatBandungRaya')||'null'); if(!a) return; document.getElementById('ckJalan').value=a.jalan||''; document.getElementById('ckKodePos').value=a.kodePos||''; document.getElementById('ckAlamat').value=a.alamat||''; document.getElementById('ckKota').value=a.kota||''; if(a.kota){ await pilihKotaAlamat(); document.getElementById('ckKecamatan').value=a.kecamatan||''; if(a.kecamatan){ await pilihKecamatanAlamat(); document.getElementById('ckDesa').value=a.desa||''; } } if(a.lat&&a.lng){ ckCustLat=a.lat; ckCustLng=a.lng; document.getElementById('ckMap').value='https://www.google.com/maps/@'+a.lat+','+a.lng+',17z'; } var statusEl=document.getElementById('txtAlamatStatus'); if(statusEl&&a.alamat){statusEl.textContent='Alamat tersimpan di browser: '+a.alamat;} }catch(e){} }
+muatAlamatTersimpan();
+function perbaruiRingkasAlamat(){ var el=document.getElementById('txtAlamatRingkas'); if(!el) return; var a=document.getElementById('ckAlamat').value.trim(); el.textContent=a?('Alamat tersimpan: '+a):'Belum ada alamat tersimpan. Klik Isi Alamat Lengkap dulu.'; }
+function bukaHalamanAlamat(){ document.getElementById('halamanCheckout').style.display='none'; document.getElementById('halamanAlamat').style.display='block'; window.scrollTo(0,0); }
+function kembaliKeCheckoutDariAlamat(){ document.getElementById('halamanAlamat').style.display='none'; document.getElementById('halamanCheckout').style.display='block'; perbaruiRingkasAlamat(); window.scrollTo(0,0); }
 function tampilOngkir(){
   var el=document.getElementById('ckOngkirTampil');
   if(el){
@@ -999,15 +1069,14 @@ function bukaOpsiAntar(){
   if(!document.getElementById('ckMenu').value){alert('Pilih Menu dulu');return;}
   var menuVal=document.getElementById('ckMenu').value;
   var porsiRaw=document.getElementById('ckPorsi').value.trim();
-  if(!porsiRaw){alert('Isi Porsi dulu');return;}
+  if(!porsiRaw){alert('Isi Quantity (Qty) dulu');return;}
   var porsiNum=parseInt(porsiRaw);
-  if(isNaN(porsiNum)){alert('Porsi harus angka');return;}
-  if(porsiNum<1){alert('Porsi minimal 1');return;}
+  if(isNaN(porsiNum)){alert('Quantity (Qty) harus angka');return;}
+  if(porsiNum<1){alert('Quantity (Qty) minimal 1');return;}
   var idxMenu=daftarMenu.findIndex(function(m){return m.nama===menuVal;});
   if(idxMenu<0){alert('Menu tidak ditemukan, refresh halaman dulu');return;}
   if(daftarMenu[idxMenu].stok<=0){alert('Stok '+daftarMenu[idxMenu].namaOnly+' sudah habis, silakan pilih menu lain');return;}
-  if(porsiNum>daftarMenu[idxMenu].stok){alert('Porsi melebihi stok! Stok '+daftarMenu[idxMenu].namaOnly+' tinggal '+daftarMenu[idxMenu].stok+' porsi');return;}
-  if(!document.getElementById('ckBayarAwal').value){alert('Pilih Pembayaran dulu');return;}
+  if(porsiNum>daftarMenu[idxMenu].stok){alert('Quantity (Qty) melebihi stok! Stok '+daftarMenu[idxMenu].namaOnly+' tinggal '+daftarMenu[idxMenu].stok+' Qty');return;}
   ckKurir = document.getElementById('ckKurir') ? document.getElementById('ckKurir').value : '';
   ckLayanan = document.getElementById('ckLayanan') ? document.getElementById('ckLayanan').value : '';
   if(['JNE','J&T Express','SiCepat','Paxel'].indexOf(ckKurir) >= 0 && !ckLayanan){
@@ -1052,6 +1121,9 @@ async function pilihAntar(v){
   ckLayanan = document.getElementById('ckLayanan') ? document.getElementById('ckLayanan').value : ckLayanan;
   if(v==='Antar ke Lokasi' && !ckKurir){ alert('Pilih Kurir / Jasa Ekspedisi dulu di kolom Checkout.'); return; }
   if(v==='Antar ke Lokasi' && isEkspedisiBerat(ckKurir) && !ckLayanan){ alert('Pilih Layanan Ekspedisi dulu untuk JNE / J&T / SiCepat / Paxel.'); return; }
+  var boxLokasiAntar=document.getElementById('boxLokasiAntar');
+  if(v==='Antar ke Lokasi' && boxLokasiAntar && boxLokasiAntar.style.display!=='block'){ boxLokasiAntar.style.display='block'; boxLokasiAntar.scrollIntoView({behavior:'smooth'}); return; }
+  if(v!=='Antar ke Lokasi' && boxLokasiAntar){ boxLokasiAntar.style.display='none'; }
   if(v==='Ambil ke Kedai'){ ckKurir = 'Ambil Sendiri'; ckLayanan = '-'; ckBeratGram = 0; ckZona = '-'; if(document.getElementById('ckLayanan')){ document.getElementById('ckLayanan').value = ''; } }
   if(v==='Antar ke Lokasi'){
     if(!document.getElementById('ckAlamat').value.trim()){alert('Isi Alamat Lengkap dulu kalau pilih Antar ke Lokasi');return;}
@@ -1090,6 +1162,7 @@ async function pilihAntar(v){
   document.getElementById('txtAntar').textContent=v;
   tampilOngkir();
   document.getElementById('opsiAntar').style.display='none';
+  if(document.getElementById('boxLokasiAntar')){ document.getElementById('boxLokasiAntar').style.display='none'; }
   document.getElementById('boxBayar').style.display='block';
 }
 function bukaOpsiBayar(){
@@ -1182,7 +1255,6 @@ function batalKonfirmasiTransfer(){
   ckBuktiTransferData = '';
   ckBuktiTransferUrl = '';
   ckBuktiTerverifikasi = false;
-  document.getElementById('ckBayarAwal').value = '';
   document.getElementById('boxKonfirmasiTransfer').style.display = 'none';
   document.getElementById('boxStruk').style.display = 'none';
   document.getElementById('opsiBayar').style.display = 'block';
@@ -1198,7 +1270,6 @@ function pilihBayar(v){
     ckBuktiTransferData = '';
     ckBuktiTransferUrl = '';
     ckBuktiTerverifikasi = false;
-    document.getElementById('ckBayarAwal').value = v;
     document.getElementById('opsiBayar').style.display = 'none';
     document.getElementById('boxStruk').style.display = 'none';
     document.getElementById('teksKonfirmasiTransfer').textContent = 'Transfer ke: ' + v + ' | Pengiriman: ' + (ckAntar || '-') + ' | Total yang harus ditransfer: Rp ' + totalKonf.toLocaleString('id-ID');
@@ -1211,7 +1282,6 @@ function pilihBayar(v){
     return;
   }
   ckBayar=v;
-  document.getElementById('ckBayarAwal').value=v;
   document.getElementById('opsiBayar').style.display='none';
   document.getElementById('boxKonfirmasiTransfer').style.display='none';
   var nama=document.getElementById('ckNama').value.trim();
@@ -1220,7 +1290,7 @@ function pilihBayar(v){
   var map=document.getElementById('ckMap').value.trim()||'-';
   var menu=document.getElementById('ckMenu').value;
   var porsiRaw=document.getElementById('ckPorsi').value.trim();
-  var porsi=porsiRaw? porsiRaw+' Porsi' : '-';
+  var porsi=porsiRaw? porsiRaw+' Qty' : '-';
   var porsiNum=parseInt(porsiRaw)||0;
    var menuObj=daftarMenu.find(function(m){return m.nama===menu;});
   var hargaNormal=menuObj? menuObj.harga : 0;
@@ -1891,10 +1961,14 @@ function filterPesananLaporan(){
     return tgl >= batas && tgl <= hariIni;
   });
 }
-var tokoPengaturan = {nama_toko:'ANEKA MART', jam_buka:'08.00 - 17.00 WIB', alamat:'Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung', link_maps:'https://maps.app.goo.gl/r8aEtsEX8Q6aWTHP8?g_st=awb', wa_toko:'082260260671', status_toko:'Buka', logo_url:'', logo_admin_url:'', tiktok:'', facebook:'',  instagram:'', rekening_bank:'[]'};
+var tokoPengaturan = {nama_toko:'ANEKA MART', jam_buka:'08.00 - 17.00 WIB', alamat:'Perumahan Green Rajasanagara R1-143 Rancaoray Buah Batu Bandung', link_maps:'https://maps.app.goo.gl/r8aEtsEX8Q6aWTHP8?g_st=awb', wa_toko:'082260260671', status_toko:'Buka', logo_url:'', logo_admin_url:'', tiktok:'', facebook:'',  instagram:'', rekening_bank:'[]', kurir_aktif:'["Kurir Toko","GoSend","GrabExpress","JNE","J&T Express","SiCepat","Paxel"]'};
 function waAngkaToko(){
   return normalisasiWA(tokoPengaturan.wa_toko) || '6282260260671';
 }
+var daftarKurirSemua = ['Kurir Toko','GoSend','GrabExpress','JNE','J&T Express','SiCepat','Paxel'];
+function kurirAktifList(){ try{ var a=JSON.parse(tokoPengaturan.kurir_aktif||'null'); if(Array.isArray(a)){ return a; } }catch(e){} return daftarKurirSemua.slice(); }
+function terapkanKurirCheckout(){ var aktif=kurirAktifList(); var sel=document.getElementById('ckKurir'); if(sel){ for(var i=0;i<sel.options.length;i++){ var v=sel.options[i].value; if(v){ var tampil=aktif.indexOf(v)>=0; sel.options[i].style.display=tampil?'':'none'; sel.options[i].disabled=!tampil; } } if(sel.value&&aktif.indexOf(sel.value)<0){ sel.value=''; } } var adaEkspedisi=['JNE','J&T Express','SiCepat','Paxel'].some(function(k){ return aktif.indexOf(k)>=0; }); var box=document.getElementById('boxLayananEkspedisi'); if(box){ box.style.display=adaEkspedisi?'block':'none'; } if(!adaEkspedisi&&document.getElementById('ckLayanan')){ document.getElementById('ckLayanan').value=''; } }
+function htmlPilihanKurirAdmin(){ var aktif=kurirAktifList(); var h='<label>Kurir / Ekspedisi yang Muncul di Checkout (centang = muncul)</label>'; daftarKurirSemua.forEach(function(k,i){ h+='<label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0;"><input id="pgKurir'+i+'" type="checkbox" value="'+k+'"'+(aktif.indexOf(k)>=0?' checked':'')+' style="width:auto;"> '+k+'</label>'; }); return h; }
 function terapkanPengaturanToko(){
   var namaToko = tokoPengaturan.nama_toko || 'ANEKA MART';
   var judulEl = document.getElementById('judulNamaToko');
@@ -1953,6 +2027,7 @@ if(sosIg){ if(tokoPengaturan.instagram){ sosIg.href = tokoPengaturan.instagram; 
   }
   daftarRekeningBank = parseRekeningBank(tokoPengaturan.rekening_bank);
   isiOpsiPembayaranCheckout();
+  terapkanKurirCheckout();
 }
 var daftarRekeningBank = [];
 function parseRekeningBank(v){
@@ -2001,21 +2076,6 @@ async function simpanRekeningBankAdmin(){
   alert('Rekening Bank / E-Wallet tersimpan. Sekarang sudah muncul di Checkout - Pembayaran.');
 }
 function isiOpsiPembayaranCheckout(){
-  var sel = document.getElementById('ckBayarAwal');
-  if(sel){
-    var nilaiLama = sel.value;
-    var htmlSel = '<option value="">-- Klik untuk pilih pembayaran --</option>';
-    if(!daftarRekeningBank.length){ htmlSel += '<option value="Transfer Bank">Transfer Bank</option>'; }
-    else {
-      daftarRekeningBank.forEach(function(r){
-        var teks = teksRekeningBank(r);
-        htmlSel += '<option value="' + teks.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">' + escapeForumTeks(teks) + '</option>';
-      });
-    }
-    htmlSel += '<option value="QRIS">QRIS</option>';
-    sel.innerHTML = htmlSel;
-    if(nilaiLama){ sel.value = nilaiLama; }
-  }
   var box = document.getElementById('opsiBayar');
   if(box){
     var htmlBox = '';
@@ -2041,7 +2101,7 @@ async function muatPengaturanToko(){
     if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ terapkanPengaturanToko(); return; }
     var res = await supabaseClient.from('pengaturan').select('*').eq('id', 1).maybeSingle();
     if(!res.error && res.data){
-tokoPengaturan = {nama_toko:res.data.nama_toko || tokoPengaturan.nama_toko, jam_buka:res.data.jam_buka || tokoPengaturan.jam_buka, alamat:res.data.alamat || tokoPengaturan.alamat, link_maps:res.data.link_maps || tokoPengaturan.link_maps, wa_toko:res.data.wa_toko || tokoPengaturan.wa_toko, status_toko:res.data.status_toko || 'Buka', logo_url:res.data.logo_url || '', logo_admin_url:res.data.logo_admin_url || '', tiktok:res.data.tiktok || '', facebook:res.data.facebook || '', instagram:res.data.instagram || '', rekening_bank:res.data.rekening_bank || tokoPengaturan.rekening_bank || '[]'};
+tokoPengaturan = {nama_toko:res.data.nama_toko || tokoPengaturan.nama_toko, jam_buka:res.data.jam_buka || tokoPengaturan.jam_buka, alamat:res.data.alamat || tokoPengaturan.alamat, link_maps:res.data.link_maps || tokoPengaturan.link_maps, wa_toko:res.data.wa_toko || tokoPengaturan.wa_toko, status_toko:res.data.status_toko || 'Buka', logo_url:res.data.logo_url || '', logo_admin_url:res.data.logo_admin_url || '', tiktok:res.data.tiktok || '', facebook:res.data.facebook || '', instagram:res.data.instagram || '', rekening_bank:res.data.rekening_bank || tokoPengaturan.rekening_bank || '[]', kurir_aktif:(res.data.kurir_aktif===null||res.data.kurir_aktif===undefined)?tokoPengaturan.kurir_aktif:res.data.kurir_aktif};
     }
   }catch(e){}
   terapkanPengaturanToko();
@@ -2078,6 +2138,8 @@ async function simpanPengaturanAdmin(){
   var status = document.getElementById('pgStatus').value;
   var logo = document.getElementById('pgLogo').value.trim();
   var logoAdmin = document.getElementById('pgLogoAdmin').value.trim();
+  var kurirAktifBaru = tokoPengaturan.kurir_aktif || '[]';
+  if(document.getElementById('pgKurir0')){ var pilihanKurir=[]; daftarKurirSemua.forEach(function(k,i){ var cb=document.getElementById('pgKurir'+i); if(cb&&cb.checked){ pilihanKurir.push(k); } }); kurirAktifBaru=JSON.stringify(pilihanKurir); }
   if(!nama || !jam || !alamat || !wa){ alert('Isi Nama Toko, Jam Buka, Alamat, dan No WA dulu'); return; }
   if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ alert('Supabase belum siap'); return; }
   if(fotoLogoTokoFile){
@@ -2094,12 +2156,12 @@ async function simpanPengaturanAdmin(){
     var pubLogoAdmin = supabaseClient.storage.from('menu-foto').getPublicUrl(logoAdminFileName);
     logoAdmin = pubLogoAdmin.data.publicUrl;
   }
-var dataBaru = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, tiktok:tiktok, facebook:facebook, instagram:instagram, rekening_bank:tokoPengaturan.rekening_bank || '[]'};
+var dataBaru = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, tiktok:tiktok, facebook:facebook, instagram:instagram, rekening_bank:tokoPengaturan.rekening_bank || '[]', kurir_aktif:kurirAktifBaru};
   var res = await supabaseClient.from('pengaturan').upsert([dataBaru]);
-  if(res.error && (String(res.error.message || '').indexOf('column') >= 0 || String(res.error.message || '').indexOf('facebook') >= 0 || String(res.error.message || '').indexOf('tiktok') >= 0 || String(res.error.message || '').indexOf('instagram') >= 0)){
+  if(res.error && (String(res.error.message || '').indexOf('column') >= 0 || String(res.error.message || '').indexOf('facebook') >= 0 || String(res.error.message || '').indexOf('tiktok') >= 0 || String(res.error.message || '').indexOf('instagram') >= 0 || String(res.error.message || '').indexOf('kurir_aktif') >= 0)){
     var dataTanpaSosmed = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, rekening_bank:tokoPengaturan.rekening_bank || '[]'};
     res = await supabaseClient.from('pengaturan').upsert([dataTanpaSosmed]);
-    if(!res.error){ alert('Pengaturan utama tersimpan, tapi link TikTok / Facebook / Instagram belum tersimpan karena kolomnya belum ada di Supabase. Jalankan SQL tambah kolom di Supabase, lalu Simpan lagi.'); }
+    if(!res.error){ alert('Pengaturan utama tersimpan, tapi ada kolom yang belum ada di Supabase (TikTok / Facebook / Instagram / kurir_aktif). Jalankan SQL tambah kolom di Supabase, lalu Simpan lagi.'); }
   }
   if(res.error){ alert('Gagal simpan pengaturan: ' + res.error.message); return; }
   tokoPengaturan = dataBaru;
@@ -2324,6 +2386,7 @@ async function renderAdminDashboard(){
     '<label>Atau Upload Logo Admin + Logo Customer (dari HP / PC / Laptop / Tablet)</label><input id="pgLogoAdminFile" type="file" accept="image/*" onchange="previewLogoAdmin(this)">' +
     '<img id="previewLogoAdmin" src="' + escapeForumTeks(tokoPengaturan.logo_admin_url) + '" style="display:' + (tokoPengaturan.logo_admin_url ? 'block' : 'none') + ';width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;">' +
     '<small style="color:#888;">1 gambar ini dipakai 2 tempat otomatis: di samping Dashboard Admin dan di samping ANEKA MART di header customer. Kosongkan = kembali ke 🍜 di kedua tempat.</small>' +
+    htmlPilihanKurirAdmin() +
     '<button class="btn-utama" type="button" onclick="simpanPengaturanAdmin()" style="margin-top:14px;">Simpan Pengaturan</button></div></div>' +
     '<div class="admin-card"><h2>Status Sekarang</h2><p>Nama: ' + escapeForumTeks(tokoPengaturan.nama_toko) + ' • Jam: ' + escapeForumTeks(tokoPengaturan.jam_buka) + ' • Status: ' + escapeForumTeks(tokoPengaturan.status_toko) + ' • WA: ' + escapeForumTeks(tokoPengaturan.wa_toko) + '</p>' +
     '<p>Kalau status Tutup Sementara, customer melihat banner merah di atas Hero dan tidak bisa buka Checkout.</p></div>';
@@ -3014,6 +3077,7 @@ function bukaHalamanCheckout(){
   if(customerNama){ document.getElementById('ckNama').value = customerNama; }
   if(customerWA){ document.getElementById('ckWA').value = customerWA; }
   document.getElementById('halamanCheckout').style.display = 'block';
+  perbaruiRingkasAlamat();
   window.scrollTo(0,0);
 }
 function kembaliDariCheckout(){
@@ -3246,9 +3310,9 @@ async function selesaikanPesanan(){
   document.getElementById('ckNama').value='';
   document.getElementById('ckAlamat').value='';
   document.getElementById('ckMap').value='';
+  muatAlamatTersimpan();
   document.getElementById('ckMenu').value='';
   document.getElementById('ckPorsi').value='';
-  document.getElementById('ckBayarAwal').value='';
   if(document.getElementById('ckKurir')){ document.getElementById('ckKurir').value=''; }
   document.getElementById('ckJarakManual').value='';
   document.getElementById('ckOngkirTampil').value='';
@@ -3272,6 +3336,7 @@ async function selesaikanPesanan(){
   if(gpsStatusEl){gpsStatusEl.textContent='Tidak perlu cari angka koordinat. Klik tombol ini, klik Izinkan, lokasi kamu keisi otomatis.';}
   document.getElementById('txtStruk').textContent='';
   document.getElementById('opsiAntar').style.display='none';
+  if(document.getElementById('boxLokasiAntar')){ document.getElementById('boxLokasiAntar').style.display='none'; }
   document.getElementById('boxBayar').style.display='none';
   document.getElementById('opsiBayar').style.display='none';
   document.getElementById('boxKonfirmasiTransfer').style.display='none';
