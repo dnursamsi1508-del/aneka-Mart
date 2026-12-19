@@ -70,6 +70,8 @@
   .harga{color:#D32F2F;font-weight:800;font-size:20px;}
   .stok{margin-top:8px;font-size:13px;font-weight:700;color:#2E7D32;}
   .stok.habis{color:#D32F2F;}
+  .stok.menipis{color:#E65100;}
+  .card.mati{opacity:.55;filter:grayscale(1);pointer-events:none;}
   #panelOwner{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:520px;max-height:85vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3);z-index:1000;text-align:left;}
   #panelOwner h3{color:#D32F2F;margin-bottom:10px;}
   #panelOwner label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px;}
@@ -1358,6 +1360,13 @@ function hapusCariMenu(){
   var menuEl=document.getElementById('menu');
   if(menuEl){ menuEl.scrollIntoView({behavior:'smooth'}); }
 }
+function teksStokBeranda(m, idStok){
+  var stok = m.stok || 0;
+  var idAttr = idStok ? ' id="' + idStok + '"' : '';
+  if(stok <= 0){ return '<div class="stok habis"' + idAttr + '>Produk Kosong</div>'; }
+  if(stok <= 3){ return '<div class="stok menipis"' + idAttr + '>Stok Menipis</div>'; }
+  return '<div class="stok"' + idAttr + '>Tersedia</div>';
+}
 function renderMenuGrid(){
   var grid=document.querySelector('.menu-grid');
   if(!grid) return;
@@ -1368,14 +1377,14 @@ function renderMenuGrid(){
       var teksCari=((m.namaOnly||'')+' '+(m.desk||'')).toLowerCase();
       if(teksCari.indexOf(kataCariMenu)<0){ return; }
     }
-    var div=document.createElement('div'); div.className='card';
+    var div=document.createElement('div'); div.className='card'+(m.stok<=0?' mati':'');
     var tagHtml='';
     if(m.namaOnly.indexOf('Ayam')>=0){ tagHtml='<span class="tag best">Best Seller</span>'; }
     else if(m.namaOnly.indexOf('Baso')>=0){ tagHtml='<span class="tag pedas">Pedas</span>'; }
     else if(m.namaOnly.indexOf('Telur')>=0){ tagHtml='<span class="tag fav">Favorit</span>'; }
         var hargaAkhir = hargaDiskonMenu(m);
     var hargaHtml = (m.diskon || 0) > 0 ? '<div class="harga"><span style="text-decoration:line-through;color:#999;font-size:14px;">Rp ' + (m.harga||0).toLocaleString('id-ID') + '</span> Rp ' + hargaAkhir.toLocaleString('id-ID') + ' <span style="background:#D32F2F;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;">-' + m.diskon + '%</span></div>' : '<div class="harga">Rp ' + (m.harga||0).toLocaleString('id-ID') + '</div>';
-div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4>'+m.namaOnly+'</h4>' + hargaHtml + '<div class="stok'+(m.stok<=0?' habis':'')+'" id="stok-'+i+'">Stok: '+m.stok+'</div>'+tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
+div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4>'+m.namaOnly+'</h4>' + hargaHtml + teksStokBeranda(m, 'stok-'+i) + tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
     grid.appendChild(div);
   });
   var infoEl=document.getElementById('hasilCariMenu');
@@ -1455,8 +1464,8 @@ function renderSliderTentangKami(){
     else if((m.namaOnly || '').indexOf('Telur') >= 0){ tagHtml = '<span class="tag fav">Favorit</span>'; }
     var hargaAkhir = hargaDiskonMenu(m);
     var hargaHtml = (m.diskon || 0) > 0 ? '<div class="harga"><span style="text-decoration:line-through;color:#999;font-size:14px;">Rp ' + (m.harga || 0).toLocaleString('id-ID') + '</span> Rp ' + hargaAkhir.toLocaleString('id-ID') + ' <span style="background:#D32F2F;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;">-' + m.diskon + '%</span></div>' : '<div class="harga">Rp ' + (m.harga || 0).toLocaleString('id-ID') + '</div>';
-    var div = document.createElement('div'); div.className = 'card';
-div.innerHTML = '<img src="' + m.foto + '" alt="" onclick="bukaDetail(' + i + ')"><h4>' + m.namaOnly + '</h4>' + hargaHtml + '<div class="stok' + (m.stok <= 0 ? ' habis' : '') + '">Stok: ' + m.stok + '</div>' + tagHtml + '<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu(' + i + ')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang(' + i + ')">+ Keranjang</button></div>';
+    var div = document.createElement('div'); div.className = 'card' + (m.stok <= 0 ? ' mati' : '');
+div.innerHTML = '<img src="' + m.foto + '" alt="" onclick="bukaDetail(' + i + ')"><h4>' + m.namaOnly + '</h4>' + hargaHtml + teksStokBeranda(m) + tagHtml + '<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu(' + i + ')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang(' + i + ')">+ Keranjang</button></div>';
     track.appendChild(div);
   });
   if(!sliderTentangInterval){
@@ -1497,8 +1506,8 @@ function renderSliderPaketHemat(){
     else if((m.namaOnly||'').indexOf('Telur')>=0){ tagHtml='<span class="tag fav">Favorit</span>'; }
     var hargaAkhir=hargaDiskonMenu(m);
     var hargaHtml=(m.diskon||0)>0?'<div class="harga"><span style="text-decoration:line-through;color:#999;font-size:14px;">Rp '+(m.harga||0).toLocaleString('id-ID')+'</span> Rp '+hargaAkhir.toLocaleString('id-ID')+' <span style="background:#D32F2F;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;">-'+m.diskon+'%</span></div>':'<div class="harga">Rp '+(m.harga||0).toLocaleString('id-ID')+'</div>';
-    var div=document.createElement('div'); div.className='card';
-    div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4>'+m.namaOnly+'</h4>'+hargaHtml+'<div class="stok'+(m.stok<=0?' habis':'')+'">Stok: '+m.stok+'</div>'+tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
+    var div=document.createElement('div'); div.className='card'+(m.stok<=0?' mati':'');
+    div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4>'+m.namaOnly+'</h4>'+hargaHtml+teksStokBeranda(m)+tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
     track.appendChild(div);
   });
 }
