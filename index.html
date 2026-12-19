@@ -640,9 +640,6 @@
       </div>
     </div>
     <div class="testi-grid">
-      <div class="testi-card"><div class="stars">★★★★★</div><p>"Produknya berkualitas aku percaya Analog komputer memberikan kualitas yang terbaik"</p><b>Dewi</b></div>
-      <div class="testi-card"><div class="stars">★★★★★</div><p>"Sangat memuaskan kualitas sangat bagus, mantap"</p><b>Rizky</b></div>
-      <div class="testi-card"><div class="stars">★★★★★</div><p>"Terbaik, kesekian kalinya beli komputer di Analog komputer sangat memuaskan"</p><b>Sarah</b></div>
     </div>
   </section>
 </div>
@@ -833,7 +830,7 @@
     <label>Link Google Map</label>
     <input id="ckMap" type="text" placeholder="Paste link Google Maps / Shareloc dari WA">
     <div class="hint">Boleh dikosongkan kalau pilih Ambil ke Kedai.</div>
-    <button class="btn-pilih" type="button" onclick="kirimLokasiSaya()">📍 Kirim Lokasi Saya (GPS)</button>
+    <button class="btn-pilih" id="btnGps" type="button" onclick="kirimLokasiSaya()">📍 Kirim Lokasi Saya (GPS)</button>
     <div id="txtGpsStatus" class="hint">Tidak perlu cari angka koordinat. Klik tombol ini, klik Izinkan, lokasi kamu keisi otomatis.</div>
     <label>Jarak (km) - Isi Manual Kalau Link Tidak Terbaca</label>
     <input id="ckJarakManual" type="number" min="0" step="0.1" placeholder="Contoh: 3.2 - kosongkan kalau link ada koordinat">
@@ -845,7 +842,6 @@
     </div>
     <div id="opsiBayar" style="display:none;">
       <button class="btn-pilih" type="button" onclick="pilihBayar('Transfer Bank')">🏦 Transfer Bank</button>
-      <button class="btn-pilih" type="button" onclick="pilihBayar('QRIS')">📱 QRIS</button>
     </div>
 <div id="boxKonfirmasiTransfer" style="display:none;">
       <div class="admin-card" style="text-align:left;">
@@ -986,6 +982,7 @@ function buatLinkRute(latCust,lngCust){
 }
 var ckCustLat=null;
 var ckCustLng=null;
+function aturTombolGps(paksa){ var btn=document.getElementById('btnGps'); if(!btn) return; var alamatLengkap=document.getElementById('ckJalan').value.trim()&&document.getElementById('ckKota').value&&document.getElementById('ckKecamatan').value&&document.getElementById('ckDesa').value; var jarakTerdeteksi=(ckCustLat!==null&&ckCustLng!==null); var linkTerisi=document.getElementById('ckMap').value.trim(); var mati=(paksa!==undefined)?paksa:!!(alamatLengkap&&jarakTerdeteksi&&linkTerisi); btn.disabled=mati; btn.style.opacity=mati?'0.5':'1'; btn.style.cursor=mati?'not-allowed':'pointer'; btn.textContent=mati?'📍 Kirim Lokasi Saya (GPS) - Sudah dari Alamat':'📍 Kirim Lokasi Saya (GPS)'; }
 function kirimLokasiSaya(){
   var statusEl=document.getElementById('txtGpsStatus');
   if(!navigator.geolocation){
@@ -1033,7 +1030,7 @@ async function saveAlamatBandungRaya(){
       data=await res.json();
       if(data&&data[0]){ tingkatTitik=daftarTingkat[iCari]; break; }
     }
-    if(!data||!data[0]){ if(statusEl){statusEl.textContent='Alamat tersimpan, tapi titiknya tidak ketemu. Koreksi pakai GPS / Link Google Map di tombol Antar ke Lokasi.';} simpanAlamatBrowser(null,null); return; }
+    if(!data||!data[0]){ if(statusEl){statusEl.textContent='Alamat tersimpan, tapi titiknya tidak ketemu. Koreksi pakai GPS / Link Google Map di tombol Antar ke Lokasi.';} simpanAlamatBrowser(null,null); aturTombolGps(false); return; }
     ckCustLat=parseFloat(data[0].lat); ckCustLng=parseFloat(data[0].lon);
     if(data[0].address&&data[0].address.postcode&&!document.getElementById('ckKodePos').value.trim()){ document.getElementById('ckKodePos').value=data[0].address.postcode; document.getElementById('ckAlamat').value=alamat+' '+data[0].address.postcode; }
     document.getElementById('ckMap').value='https://www.google.com/maps/@'+ckCustLat+','+ckCustLng+',17z';
@@ -1042,10 +1039,11 @@ async function saveAlamatBandungRaya(){
     try{ var resOsrm=await fetch('https://router.project-osrm.org/route/v1/driving/'+KEDAI_LNG+','+KEDAI_LAT+';'+ckCustLng+','+ckCustLat+'?overview=false'); var dataOsrm=await resOsrm.json(); if(dataOsrm&&dataOsrm.routes&&dataOsrm.routes[0]&&dataOsrm.routes[0].distance){ jarakKm=dataOsrm.routes[0].distance/1000; } }catch(e){}
     if(statusEl){statusEl.textContent='Alamat tersimpan. Jarak terdeteksi ± '+jarakKm.toFixed(1)+' km dari '+tingkatTitik+', estimasi ongkir Rp '+ongkirDariJarak(jarakKm).toLocaleString('id-ID')+'. Cek titiknya lewat Cek Rute setelah pilih Antar ke Lokasi.';}
     simpanAlamatBrowser(ckCustLat,ckCustLng);
-  }catch(e){ if(statusEl){statusEl.textContent='Alamat tersimpan, tapi deteksi jarak gagal. Koreksi pakai GPS / Link Google Map di tombol Antar ke Lokasi.';} simpanAlamatBrowser(null,null); }
+    aturTombolGps(true);
+  }catch(e){ if(statusEl){statusEl.textContent='Alamat tersimpan, tapi deteksi jarak gagal. Koreksi pakai GPS / Link Google Map di tombol Antar ke Lokasi.';} simpanAlamatBrowser(null,null); aturTombolGps(false); }
 }
 function simpanAlamatBrowser(lat,lng){ try{ localStorage.setItem('alamatBandungRaya',JSON.stringify({jalan:document.getElementById('ckJalan').value,kota:document.getElementById('ckKota').value,kecamatan:document.getElementById('ckKecamatan').value,desa:document.getElementById('ckDesa').value,kodePos:document.getElementById('ckKodePos').value,alamat:document.getElementById('ckAlamat').value,lat:lat,lng:lng})); }catch(e){} }
-async function muatAlamatTersimpan(){ try{ var a=JSON.parse(localStorage.getItem('alamatBandungRaya')||'null'); if(!a) return; document.getElementById('ckJalan').value=a.jalan||''; document.getElementById('ckKodePos').value=a.kodePos||''; document.getElementById('ckAlamat').value=a.alamat||''; document.getElementById('ckKota').value=a.kota||''; if(a.kota){ await pilihKotaAlamat(); document.getElementById('ckKecamatan').value=a.kecamatan||''; if(a.kecamatan){ await pilihKecamatanAlamat(); document.getElementById('ckDesa').value=a.desa||''; } } if(a.lat&&a.lng){ ckCustLat=a.lat; ckCustLng=a.lng; document.getElementById('ckMap').value='https://www.google.com/maps/@'+a.lat+','+a.lng+',17z'; } var statusEl=document.getElementById('txtAlamatStatus'); if(statusEl&&a.alamat){statusEl.textContent='Alamat tersimpan di browser: '+a.alamat;} }catch(e){} }
+async function muatAlamatTersimpan(){ try{ var a=JSON.parse(localStorage.getItem('alamatBandungRaya')||'null'); if(!a) return; document.getElementById('ckJalan').value=a.jalan||''; document.getElementById('ckKodePos').value=a.kodePos||''; document.getElementById('ckAlamat').value=a.alamat||''; document.getElementById('ckKota').value=a.kota||''; if(a.kota){ await pilihKotaAlamat(); document.getElementById('ckKecamatan').value=a.kecamatan||''; if(a.kecamatan){ await pilihKecamatanAlamat(); document.getElementById('ckDesa').value=a.desa||''; } } if(a.lat&&a.lng){ ckCustLat=a.lat; ckCustLng=a.lng; document.getElementById('ckMap').value='https://www.google.com/maps/@'+a.lat+','+a.lng+',17z'; }var statusEl=document.getElementById('txtAlamatStatus'); if(statusEl&&a.alamat){statusEl.textContent='Alamat tersimpan di browser: '+a.alamat;} aturTombolGps(); }catch(e){} }
 muatAlamatTersimpan();
 function perbaruiRingkasAlamat(){ var el=document.getElementById('txtAlamatRingkas'); if(!el) return; var a=document.getElementById('ckAlamat').value.trim(); el.textContent=a?('Alamat tersimpan: '+a):'Belum ada alamat tersimpan. Klik Isi Alamat Lengkap dulu.'; }
 function bukaHalamanAlamat(){ document.getElementById('halamanCheckout').style.display='none'; document.getElementById('halamanAlamat').style.display='block'; window.scrollTo(0,0); }
@@ -1213,7 +1211,7 @@ async function pilihBuktiTransfer(input){
       if(prevBukti){ prevBukti.src = ckBuktiTransferData; prevBukti.style.display = 'block'; }
       if(typeof Tesseract === 'undefined'){ if(stBukti){ stBukti.textContent = 'OCR gagal dimuat. Cek internet, lalu upload ulang foto yang jelas.'; stBukti.style.color = '#D32F2F'; } return; }
       var daftarCek = (typeof daftarRekeningBank !== 'undefined' ? daftarRekeningBank : parseRekeningBank(tokoPengaturan.rekening_bank));
-      if(!daftarCek.length){ if(stBukti){ stBukti.textContent = 'Owner belum daftarkan nomor rekening di Admin - Akun. Tombol tidak bisa nyala. Hubungi owner / pakai QRIS.'; stBukti.style.color = '#D32F2F'; } return; }
+      if(!daftarCek.length){ if(stBukti){ stBukti.textContent = 'Owner belum daftarkan nomor rekening di Admin - Akun. Tombol tidak bisa nyala. Hubungi owner.'; stBukti.style.color = '#D32F2F'; } return; }
       try{
         var hasilOcr = await Tesseract.recognize(ckBuktiTransferData, 'eng');
         var teksOcr = (hasilOcr && hasilOcr.data && hasilOcr.data.text) ? hasilOcr.data.text : '';
@@ -1602,6 +1600,18 @@ async function kirimUlasan(){
   alert('Terima kasih! Ulasan + Bintang kamu sudah tersimpan di Testimoni ⭐');
   bukaHalamanTestimoni();
 }
+function ownerSedangLogin(){ return sessionStorage.getItem('adminSesi') === 'login' || (typeof adminSesi !== 'undefined' && !!adminSesi); }
+async function balasUlasanOwner(id){
+  if(!ownerSedangLogin()){ alert('Login admin dulu untuk membalas ulasan.'); return; }
+  var teks=document.getElementById('balasUlasan-'+id).value.trim();
+  if(teks.length<2){ alert('Tulis balasan dulu.'); return; }
+  try{
+    var res=await supabaseClient.from('testimoni').update({balasan_owner:teks, balasan_at:new Date().toISOString()}).eq('id', id);
+    if(res.error){ alert('Gagal simpan balasan: ' + res.error.message + '. Pastikan SQL balasan_owner sudah dijalankan di Supabase.'); return; }
+    alert('Balasan owner tersimpan.');
+    renderTestimoni();
+  }catch(e){ alert('Gagal simpan balasan, cek internet.'); }
+}
 async function renderTestimoni(){
   var grid=document.querySelector('#halamanTestimoni .testi-grid');
   if(!grid){ return; }
@@ -1613,10 +1623,10 @@ async function renderTestimoni(){
       if(!res.error && res.data){ baru=res.data; }
     }
   }catch(e){}
-  var hitung = {5:3, 4:0, 3:0, 2:0, 1:0};
-  var jumlahBintang = 15;
+  var hitung = {5:0, 4:0, 3:0, 2:0, 1:0};
+  var jumlahBintang = 0;
   baru.forEach(function(u){ var b2 = parseInt(u.bintang) || 5; if(b2 < 1){ b2 = 1; } if(b2 > 5){ b2 = 5; } hitung[b2]++; jumlahBintang += b2; });
-  var totalUlasanHitung = baru.length + 3;
+  var totalUlasanHitung = baru.length;
   var rataHitung = totalUlasanHitung ? (jumlahBintang / totalUlasanHitung) : 0;
   var rataTampil = (Math.round(rataHitung * 10) / 10).toString().replace('.', ',');
   var rataEl = document.getElementById('rataBintang');
@@ -1634,7 +1644,9 @@ async function renderTestimoni(){
     var produkHtml='';
     if(u.menu_nama){ produkHtml='<div class="testi-produk">' + (u.menu_foto ? '<img src="' + u.menu_foto + '" alt="Foto Menu">' : '') + '<b>' + escapeForumTeks(u.menu_nama) + '</b></div>'; }
     var fotoCustomerHtml = u.foto_ulasan ? '<img class="testi-foto" src="' + u.foto_ulasan + '" alt="Foto dari Customer">' : '';
-    kartu.innerHTML='<div class="stars">' + '★'.repeat(b) + '☆'.repeat(5-b) + '</div>' + produkHtml + '<p>"' + escapeForumTeks(u.ulasan) + '"</p><b>' + escapeForumTeks(u.nama) + '</b>' + fotoCustomerHtml;
+    var balasanHtml = u.balasan_owner ? '<div style="background:#FFF8E1;border-left:4px solid #FFB300;border-radius:10px;padding:10px 12px;margin-top:10px;text-align:left;"><b style="font-size:13px;">Balasan Owner - ' + escapeForumTeks(tokoPengaturan.nama_toko || 'ANEKA MART') + '</b><p style="margin:4px 0 0;font-size:13px;">' + escapeForumTeks(u.balasan_owner) + '</p></div>' : '';
+    var formBalasHtml = ownerSedangLogin() ? '<div style="margin-top:10px;text-align:left;"><textarea id="balasUlasan-' + u.id + '" placeholder="Tulis balasan owner untuk ulasan ini..." style="width:100%;min-height:64px;padding:10px;border:1px solid #ddd;border-radius:12px;font-size:13px;">' + escapeForumTeks(u.balasan_owner || '') + '</textarea><button class="btn-ulasan" type="button" onclick="balasUlasanOwner(' + u.id + ')">' + (u.balasan_owner ? '✏️ Ubah Balasan Owner' : '💬 Balas Ulasan') + '</button></div>' : '';
+    kartu.innerHTML='<div class="stars">' + '★'.repeat(b) + '☆'.repeat(5-b) + '</div>' + produkHtml + '<p>"' + escapeForumTeks(u.ulasan) + '"</p><b>' + escapeForumTeks(u.nama) + '</b>' + fotoCustomerHtml + balasanHtml + formBalasHtml;
     grid.prepend(kartu);
   });
 }
@@ -2086,7 +2098,6 @@ function isiOpsiPembayaranCheckout(){
         htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayarRekening(' + i + ')">🏦 ' + escapeForumTeks(teksRekeningBank(r)) + '</button>';
       });
     }
-    htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'QRIS\')">📱 QRIS</button>';
     box.innerHTML = htmlBox;
   }
 }
