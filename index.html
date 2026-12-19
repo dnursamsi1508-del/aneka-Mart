@@ -190,6 +190,11 @@
   .detail-harga-full{color:#D32F2F;font-weight:800;font-size:26px;margin:10px 0;}
   .detail-stok-full{font-size:14px;font-weight:700;color:#2E7D32;margin-bottom:12px;}
   .detail-stok-full.habis{color:#D32F2F;}
+  .detail-stok-full.menipis{color:#E65100;}
+  #halamanDetail.mati .detail-foto-full{filter:grayscale(1);opacity:.55;}
+  #halamanDetail.mati .detail-qty-full,
+  #halamanDetail.mati #detailWarnaWrap,
+  #halamanDetail.mati .menu-actions{opacity:.55;pointer-events:none;}
   .detail-desk-full{font-size:15px;color:#555;line-height:1.7;margin:12px 0 18px;border-top:1px dashed #eee;padding-top:14px;}
   .detail-qty-full{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:15px;font-weight:700;}
   .detail-qty-full input{width:70px;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:16px;text-align:center;}
@@ -2894,8 +2899,17 @@ function tampilHalamanDetail(namaOnly,harga,desk,foto,stok,fotos,beratGram,warna
   document.getElementById('detailNama').textContent = namaOnly;
   document.getElementById('detailHarga').textContent = 'Rp ' + (harga||0).toLocaleString('id-ID');
   var stokEl = document.getElementById('detailStok');
-  stokEl.textContent = 'Stok: ' + stok + (stok<=0 ? ' (Habis)' : ' (Tersedia)');
-  stokEl.className = 'detail-stok-full' + (stok<=0 ? ' habis' : '');
+  if(stok <= 0){
+    stokEl.textContent = 'Produk Kosong';
+    stokEl.className = 'detail-stok-full habis';
+  } else if(stok <= 3){
+    stokEl.textContent = 'Stok Menipis';
+    stokEl.className = 'detail-stok-full menipis';
+  } else {
+    stokEl.textContent = 'Tersedia';
+    stokEl.className = 'detail-stok-full';
+  }
+  document.getElementById('halamanDetail').classList.toggle('mati', stok <= 0);
   var beratDetail = parseInt(beratGram) || 0;
   var beratEl = document.getElementById('detailBerat');
   if(!beratEl){ beratEl = document.createElement('div'); beratEl.id = 'detailBerat'; beratEl.className = 'detail-stok-full'; beratEl.style.color = '#555'; stokEl.parentNode.insertBefore(beratEl, stokEl.nextSibling); }
