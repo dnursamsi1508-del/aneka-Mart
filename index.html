@@ -254,25 +254,26 @@
 .btn-utama.hijau{background:#25D366;}
 .btn-pilih{width:100%;background:#FFF5D6;border:1px solid #FFC107;color:#222;padding:12px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:8px;text-align:left;}
 .btn-pilih:hover{background:#FFECB3;}
-.struk{background:#fff;border:1px solid #eee;border-radius:14px;padding:0;margin-top:18px;font-size:13px;line-height:1.6;overflow:hidden;font-family:'Poppins',sans-serif;color:#222;text-align:left;}
-.struk-head{background:#D32F2F;color:#fff;padding:16px 18px;text-align:center;}
-.struk-head b{display:block;font-size:17px;letter-spacing:.5px;}
-.struk-head small{opacity:.9;font-size:11px;}
-.struk-body{padding:16px 18px;}
-.struk-seksi{font-size:11px;font-weight:800;letter-spacing:1px;color:#D32F2F;margin:14px 0 6px;}
+.struk{background:#fff;border:1px solid #eee;border-radius:4px;padding:0;margin:18px auto 0;width:80mm;max-width:100%;box-sizing:border-box;font-size:12px;line-height:1.5;overflow:hidden;font-family:'Poppins',sans-serif;color:#222;text-align:left;}
+.struk-head{background:#D32F2F;color:#fff;padding:12px 10px;text-align:center;}
+.struk-head b{display:block;font-size:16px;letter-spacing:.5px;}
+.struk-head small{opacity:.9;font-size:10px;word-break:break-word;}
+.struk-body{padding:12px 10px;}
+.struk-seksi{font-size:10px;font-weight:800;letter-spacing:1px;color:#D32F2F;margin:12px 0 5px;}
 .struk-seksi:first-child{margin-top:0;}
-.struk-baris{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13px;}
-.struk-baris span:first-child{color:#666;}
+.struk-baris{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px;}
+.struk-baris span:first-child{color:#666;flex-shrink:0;}
 .struk-baris span:last-child{text-align:right;word-break:break-word;}
 .struk-tabel{width:100%;border-collapse:collapse;margin:6px 0;}
-.struk-tabel th{text-align:left;font-size:11px;color:#888;border-bottom:1px solid #eee;padding:6px 0;}
-.struk-tabel td{padding:8px 0;border-bottom:1px dashed #eee;font-size:13px;vertical-align:top;}
-.struk-tabel td:last-child,.struk-tabel th:last-child{text-align:right;}
-.struk-total{border-top:2px solid #222;margin-top:10px;padding-top:10px;}
-.struk-total .struk-baris{font-weight:800;font-size:14px;}
+.struk-tabel th{text-align:left;font-size:10px;color:#888;border-bottom:1px solid #eee;padding:5px 0;}
+.struk-tabel td{padding:7px 0;border-bottom:1px dashed #eee;font-size:12px;vertical-align:top;word-break:break-word;}
+.struk-tabel td:last-child,.struk-tabel th:last-child{text-align:right;white-space:nowrap;}
+.struk-total{border-top:2px solid #222;margin-top:10px;padding-top:8px;}
+.struk-total .struk-baris{font-weight:800;font-size:13px;}
 .struk-total .struk-baris span:first-child{color:#222;}
-.struk-foot{text-align:center;color:#888;font-size:11px;padding:0 18px 16px;}
-@media print{ body *{visibility:hidden;} #txtStruk,#txtStruk *{visibility:visible;} #txtStruk{position:absolute;left:0;top:0;width:100%;margin:0;border:0;box-shadow:none;} }
+.struk-foot{text-align:center;color:#888;font-size:10px;padding:0 10px 12px;}
+@page{size:80mm auto;margin:0;}
+@media print{ body *{visibility:hidden;} #txtStruk,#txtStruk *{visibility:visible;} #txtStruk{position:absolute;left:0;top:0;width:80mm;max-width:80mm;margin:0;border:0;border-radius:0;box-shadow:none;} .struk-head{background:#fff !important;color:#000 !important;border-bottom:1px dashed #000;} .struk-seksi{color:#000 !important;} }
 .hint{font-size:12px;color:#888;margin-top:4px;}
 
   .wa-float{position:fixed;bottom:75px;right:20px;background:#25D366;color:#fff;padding:14px 22px;border-radius:50px;text-decoration:none;font-weight:700;box-shadow:0 5px 15px rgba(0,0,0,0.2);z-index:999;}
@@ -1207,7 +1208,7 @@ function cetakStruk(){
   if(!isi){ alert('Struk belum dibuat. Pilih Pembayaran dulu.'); return; }
   var w = window.open('', '_blank');
   if(!w){ alert('Izin popup diblokir browser. Izinkan popup untuk situs ini, lalu klik Print lagi.'); return; }
-  w.document.write('<!DOCTYPE html><html><head><title>Struk ' + ckOrderId + '</title><style>body{font-family:Arial,sans-serif;margin:0;padding:16px;color:#222;} .struk-head{background:#D32F2F;color:#fff;padding:16px;text-align:center;} .struk-head b{font-size:18px;} .struk-body{padding:16px;} .struk-seksi{font-size:11px;font-weight:800;color:#D32F2F;margin:14px 0 6px;} .struk-baris{display:flex;justify-content:space-between;gap:12px;padding:4px 0;} table{width:100%;border-collapse:collapse;} th{text-align:left;color:#888;border-bottom:1px solid #ddd;padding:6px 0;} td{padding:8px 0;border-bottom:1px dashed #ddd;} td:last-child,th:last-child{text-align:right;} .struk-total{border-top:2px solid #222;margin-top:10px;padding-top:10px;font-weight:800;} @media print{ button{display:none;} }</style></head><body><div>' + isi + '</div><div style="text-align:center;margin-top:12px;"><button onclick="window.print()">Print / Simpan PDF</button></div></body></html>');
+  w.document.write('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Struk ' + ckOrderId + '</title><style>@page{size:80mm auto;margin:0;} body{font-family:Arial,sans-serif;margin:0;padding:12px;color:#222;background:#FFF8E1;} .struk{background:#fff;width:80mm;max-width:100%;box-sizing:border-box;margin:0 auto;border:1px solid #eee;border-radius:4px;overflow:hidden;font-size:12px;line-height:1.5;} .struk-head{background:#D32F2F;color:#fff;padding:12px 10px;text-align:center;} .struk-head b{display:block;font-size:16px;} .struk-head small{font-size:10px;word-break:break-word;} .struk-body{padding:12px 10px;} .struk-seksi{font-size:10px;font-weight:800;letter-spacing:1px;color:#D32F2F;margin:12px 0 5px;} .struk-seksi:first-child{margin-top:0;} .struk-baris{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px;} .struk-baris span:first-child{color:#666;flex-shrink:0;} .struk-baris span:last-child{text-align:right;word-break:break-word;} table{width:100%;border-collapse:collapse;} th{text-align:left;font-size:10px;color:#888;border-bottom:1px solid #eee;padding:5px 0;} td{padding:7px 0;border-bottom:1px dashed #eee;font-size:12px;vertical-align:top;word-break:break-word;} td:last-child,th:last-child{text-align:right;white-space:nowrap;} .struk-total{border-top:2px solid #222;margin-top:10px;padding-top:8px;} .struk-total .struk-baris{font-weight:800;font-size:13px;} .struk-total .struk-baris span:first-child{color:#222;} .struk-foot{text-align:center;color:#888;font-size:10px;padding:0 10px 12px;} @media print{ body{padding:0;background:#fff;} button{display:none;} .struk{border:0;border-radius:0;} .struk-head{background:#fff !important;color:#000 !important;border-bottom:1px dashed #000;} .struk-seksi{color:#000 !important;} }</style></head><body><div class="struk">' + isi + '</div><div style="text-align:center;margin-top:12px;"><button onclick="window.print()">Print / Simpan PDF</button></div></body></html>');
   w.document.close();
 }
 var ckBayarTertunda = '';
@@ -2237,6 +2238,70 @@ kurir_aktif:kurirAktifBaru, metode_pembayaran_aktif:pembayaranAktifBaru};
   renderAdminDashboard();
   alert('Pengaturan toko berhasil disimpan');
 }
+function bangunStrukHtmlAdmin(p){
+  var teks = p.struk_teks || '';
+  var inv = (teks.match(/INV-[0-9-]+/) || ['-'])[0];
+  var tgl = p.created_at ? new Date(p.created_at).toLocaleString('id-ID', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '-';
+  var namaToko = (typeof tokoPengaturan !== 'undefined' && tokoPengaturan.nama_toko) ? tokoPengaturan.nama_toko : 'ANEKA MART';
+  var totalProduk = parseInt(p.total_mie) || 0;
+  var ongkir = parseInt(p.ongkir) || 0;
+  var totalBayar = parseInt(p.total_bayar) || (totalProduk + ongkir);
+  var ongkirTampil = (p.pengiriman === 'Ambil ke Kedai' || p.pengiriman === 'Ambil ke Toko') ? 'Gratis' : 'Rp ' + ongkir.toLocaleString('id-ID');
+  var diskon = (teks.match(/Diskon\s*:\s*([0-9]+)%/) || [])[1];
+  var hargaNormal = (teks.match(/Harga Normal\s*:\s*Rp\s*([0-9.]+)/) || [])[1];
+  var barisDiskon = diskon ? '<br><small style="color:#888;">Diskon ' + diskon + '%' + (hargaNormal ? ' (Normal Rp ' + hargaNormal + ')' : '') + '</small>' : '';
+  function baris(label, nilai){ return '<div class="struk-baris"><span>' + label + '</span><span>' + escapeForumTeks(nilai || '-') + '</span></div>'; }
+  return '<div class="struk-head"><b>🧾 ' + escapeForumTeks(namaToko) + '</b><small>STRUK PESANAN • ' + inv + ' • ' + tgl + '</small></div>' +
+  '<div class="struk-body"><div class="struk-seksi">PENERIMA</div>' +
+  baris('Nama', p.nama) + baris('No. WA', p.wa) + baris('Alamat', p.alamat) +
+  '<div class="struk-seksi">DETAIL PESANAN</div>' +
+  '<table class="struk-tabel"><tr><th>Produk</th><th>Qty</th><th>Subtotal</th></tr>' +
+  '<tr><td>' + escapeForumTeks(p.menu || '-') + '<br><small style="color:#222;">Warna: ' + escapeForumTeks(p.warna || '-') + '</small>' + barisDiskon + '</td>' +
+  '<td>' + (p.porsi || 0) + ' x Rp ' + (parseInt(p.harga_satuan) || 0).toLocaleString('id-ID') + '</td>' +
+  '<td>Rp ' + totalProduk.toLocaleString('id-ID') + '</td></tr></table>' +
+  '<div class="struk-seksi">PENGIRIMAN</div>' +
+  baris('Pengiriman', p.pengiriman) +
+  baris('Kurir / Layanan', (p.kurir || '-') + ' / ' + (p.layanan || '-')) +
+  baris('Berat / Zona / Jarak', ((p.berat_gram || 0) ? p.berat_gram + ' gram' : '-') + ' / ' + (p.zona || '-') + ' / ' + ((parseFloat(p.jarak_km) || 0) ? parseFloat(p.jarak_km).toFixed(1) + ' km' : '-')) +
+  '<div class="struk-total">' +
+  baris('Subtotal Produk', 'Rp ' + totalProduk.toLocaleString('id-ID')) +
+  baris('Ongkir', ongkirTampil) +
+  baris('TOTAL BAYAR', 'Rp ' + totalBayar.toLocaleString('id-ID')) +
+  baris('Pembayaran', p.pembayaran) +
+  '</div></div>' +
+  '<div class="struk-foot">Terima kasih sudah pesan di ' + escapeForumTeks(namaToko) + ' • Tunjukkan struk ini ke Owner saat ambil / terima pesanan</div>';
+}
+async function lihatStrukAdmin(id){
+  var p = (typeof adminPesanan !== 'undefined' ? adminPesanan : []).find(function(x){ return x.id === id; });
+  if(!p){ alert('Pesanan tidak ditemukan. Refresh Dashboard dulu.'); return; }
+  var w = window.open('', '_blank');
+  function tampilHtml(){
+    var css = '@page{size:80mm auto;margin:0;} body{font-family:Poppins,Arial,sans-serif;margin:0;padding:16px;background:#FFF8E1;color:#222;} .struk{background:#fff;border:1px solid #eee;border-radius:4px;padding:0;font-size:12px;line-height:1.5;overflow:hidden;text-align:left;width:80mm;max-width:100%;box-sizing:border-box;margin:0 auto;} .struk-head{background:#D32F2F;color:#fff;padding:12px 10px;text-align:center;} .struk-head b{display:block;font-size:16px;letter-spacing:.5px;} .struk-head small{opacity:.9;font-size:10px;word-break:break-word;} .struk-body{padding:12px 10px;} .struk-seksi{font-size:10px;font-weight:800;letter-spacing:1px;color:#D32F2F;margin:12px 0 5px;} .struk-seksi:first-child{margin-top:0;} .struk-baris{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px;} .struk-baris span:first-child{color:#666;flex-shrink:0;} .struk-baris span:last-child{text-align:right;word-break:break-word;} .struk-tabel{width:100%;border-collapse:collapse;margin:6px 0;} .struk-tabel th{text-align:left;font-size:10px;color:#888;border-bottom:1px solid #eee;padding:5px 0;} .struk-tabel td{padding:7px 0;border-bottom:1px dashed #eee;font-size:12px;vertical-align:top;word-break:break-word;} .struk-tabel td:last-child,.struk-tabel th:last-child{text-align:right;white-space:nowrap;} .struk-total{border-top:2px solid #222;margin-top:10px;padding-top:8px;} .struk-total .struk-baris{font-weight:800;font-size:13px;} .struk-total .struk-baris span:first-child{color:#222;} .struk-foot{text-align:center;color:#888;font-size:10px;padding:0 10px 12px;} @media print{ body{padding:0;background:#fff;} button{display:none;} .struk{border:0;border-radius:0;} .struk-head{background:#fff !important;color:#000 !important;border-bottom:1px dashed #000;} .struk-seksi{color:#000 !important;} }';
+    var isi = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Struk Pesanan</title><style>' + css + '</style></head><body><div class="struk">' + p.struk_html + '</div><div style="text-align:center;margin-top:12px;"><button onclick="window.print()">🖨️ Print Thermal 80mm</button></div></body></html>';
+    if(w){ w.document.write(isi); w.document.close(); }
+    else { document.open(); document.write(isi); document.close(); }
+  }
+  if(!p.struk_html){ p.struk_html = bangunStrukHtmlAdmin(p); }
+  tampilHtml(); return;
+  function tampilTeks(){
+    var isi = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Struk Pesanan</title></head><body style="font-family:Arial,sans-serif;margin:0;padding:16px;background:#FFF8E1;"><pre style="white-space:pre-wrap;word-break:break-word;background:#fff;border-radius:12px;padding:16px;font-size:14px;line-height:1.6;">' + escapeForumTeks(p.struk_teks || 'Struk teks tidak tersedia untuk pesanan ini.') + '</pre></body></html>';
+    if(w){ w.document.write(isi); w.document.close(); }
+    else { document.open(); document.write(isi); document.close(); }
+  }
+  var url = p.struk_pdf_url || '';
+  if(!url || url === '-'){ tampilTeks(); return; }
+  try{
+    var namaFile = decodeURIComponent(url.split('/struk-pdf/')[1] || '');
+    if(namaFile && typeof supabaseClient !== 'undefined' && supabaseClient.storage){
+      var res = await supabaseClient.storage.from('struk-pdf').createSignedUrl(namaFile, 3600);
+      if(!res.error && res.data && res.data.signedUrl){
+        if(w){ w.location.href = res.data.signedUrl; } else { window.location.href = res.data.signedUrl; }
+        return;
+      }
+    }
+  }catch(e){}
+  if(w){ w.location.href = url; } else { window.location.href = url; }
+}
 async function renderAdminDashboard(){
   if(!document.getElementById('adminPanelRingkasan')){ return; }
   adminPesanan = [];
@@ -2320,7 +2385,7 @@ async function renderAdminDashboard(){
       htmlPesanan += '<div class="admin-forum-item"><b>' + (p.nama || '-') + ' • ' + (p.wa || '-') + ' • ' + tgl + ' ' + badge + '</b>' +
       '<span>' + (p.menu || '-') + ' x ' + (p.porsi||0) + ' • Total: Rp ' + (parseInt(p.total_bayar)||0).toLocaleString('id-ID') + ' • ' + (p.pengiriman || '-') + ' • Kurir: ' + (p.kurir || '-') + ' • ' + (p.layanan || '-') + ' • ' + (p.berat_gram || 0) + ' gram • Zona: ' + (p.zona || '-') + ' • ' + (p.pembayaran || '-') + '</span><br>' +
       '<small>Alamat: ' + (p.alamat || '-') + ' • Maps: ' + (p.link_maps || '-') + '</small><br>' +
-      (p.struk_pdf_url && p.struk_pdf_url !== '-' ? '<a class="admin-btn-kecil" href="' + p.struk_pdf_url + '" target="_blank" style="display:inline-block;text-decoration:none;background:#D32F2F;color:#fff;">📄 Lihat Struk PDF</a>' : '<small style="color:#888;">Struk PDF tidak tersedia</small>') +
+      '<button class="admin-btn-kecil" type="button" onclick="lihatStrukAdmin(' + p.id + ')" style="background:#D32F2F;color:#fff;">📄 Lihat Struk</button>' +
       (p.bukti_transfer && p.bukti_transfer !== '-' ? '<a class="admin-btn-kecil" href="' + p.bukti_transfer + '" target="_blank" style="display:inline-block;text-decoration:none;background:#2E7D32;color:#fff;">🧾 Lihat Bukti Transfer</a>' : '<small style="color:#888;">Bukti Transfer tidak ada</small>') +
       '<button class="admin-btn-kecil" type="button" ' + ((p.status === 'Diproses' || p.status === 'Diantar / Siap Diambil' || p.status === 'Selesai' || p.status === 'Dibatalkan') ? 'disabled style="opacity:.5;cursor:not-allowed;"' : '') + ' onclick="ubahStatusPesanan(' + p.id + ', \'Diproses\')">Diproses</button>' +
       '<button class="admin-btn-kecil" type="button" ' + ((p.status === 'Diantar / Siap Diambil' || p.status === 'Selesai' || p.status === 'Dibatalkan') ? 'disabled style="opacity:.5;cursor:not-allowed;"' : '') + ' onclick="ubahStatusPesanan(' + p.id + ', \'Diantar / Siap Diambil\')">Diantar / Siap Diambil</button>' +
@@ -3512,14 +3577,21 @@ async function simpanPesananKeSupabase(){
     if(ckMultiItems.length){ menu = namaMultiCheckout(); porsiNum = qtyMultiCheckout(); totalMie = totalMultiCheckout(); hargaSatuan = porsiNum ? Math.round(totalMie / porsiNum) : 0; }
     var totalBayar = totalMie + ckOngkir;
     var teks = ckStrukWA || document.getElementById('txtStruk').textContent || '';
-    var res = await supabaseClient.from('pesanan').insert([{
+    var htmlStruk = document.getElementById('txtStruk') ? document.getElementById('txtStruk').innerHTML : '';
+    var dataPesanan = {
       nama: nama, wa: wa, alamat: alamat, link_maps: map, rute_link: ckRuteLink || '-',
       menu: menu, harga_satuan: hargaSatuan, porsi: porsiNum, total_mie: totalMie,
       pengiriman: ckAntar || '-', kurir: ckKurir || '-', layanan: ckLayanan || '-', berat_gram: ckBeratGram || 0, zona: ckZona || '-',
       jarak_km: ckJarakKm || 0, jarak_sumber: ckJarakSumber || '',
       ongkir: ckOngkir || 0, total_bayar: totalBayar, pembayaran: ckBayar || '-',
-      warna: (typeof ckWarnaDipilih !== 'undefined' && ckWarnaDipilih) ? ckWarnaDipilih : '-', status: 'Baru Masuk', struk_teks: teks, struk_pdf_url: ckStrukPdfUrl || '-', bukti_transfer: ckBuktiTransferUrl || '-'
-    }]);
+      warna: (typeof ckWarnaDipilih !== 'undefined' && ckWarnaDipilih) ? ckWarnaDipilih : '-', status: 'Baru Masuk', struk_teks: teks, struk_html: htmlStruk, struk_pdf_url: ckStrukPdfUrl || '-', bukti_transfer: ckBuktiTransferUrl || '-'
+    };
+    var res = await supabaseClient.from('pesanan').insert([dataPesanan]);
+    if(res.error && String(res.error.message || '').indexOf('struk_html') >= 0){
+      delete dataPesanan.struk_html;
+      res = await supabaseClient.from('pesanan').insert([dataPesanan]);
+      if(!res.error){ alert('Pesanan tersimpan, tapi kolom struk_html belum ada di Supabase. Jalankan PATCH 0 dulu supaya struk Admin sama dengan struk customer.'); }
+    }
     if(res.error){
       alert('Gagal tersimpan di Dashboard Admin: ' + res.error.message);
     }
