@@ -673,6 +673,7 @@
     <button class="admin-tab" id="tabPesan" type="button" onclick="pindahTabAdmin('pesan')">Pesan</button>
     <button class="admin-tab" id="tabCustomer" type="button" onclick="pindahTabAdmin('customer')">Customer</button>
     <button class="admin-tab" id="tabLaporan" type="button" onclick="pindahTabAdmin('laporan')">Laporan</button>
+    <button class="admin-tab" id="tabAktivitas" type="button" onclick="pindahTabAdmin('aktivitas')">📊 Aktivitas Produk</button>
     <button class="admin-tab" id="tabPengaturan" type="button" onclick="pindahTabAdmin('pengaturan')">Pengaturan</button>
     <button class="admin-tab" id="tabAkun" type="button" onclick="pindahTabAdmin('akun')">Akun</button>
   </div>
@@ -683,6 +684,7 @@
     <div id="adminPanelPesan" style="display:none;"></div>
     <div id="adminPanelCustomer" style="display:none;"></div>
     <div id="adminPanelLaporan" style="display:none;"></div>
+    <div id="adminPanelAktivitas" style="display:none;"></div>
     <div id="adminPanelPengaturan" style="display:none;"></div>
     <div id="adminPanelAkun" style="display:none;"></div>
   </div>
@@ -1415,7 +1417,7 @@ function renderMenuGrid(){
     else if(m.namaOnly.indexOf('Telur')>=0){ tagHtml='<span class="tag fav">Favorit</span>'; }
         var hargaAkhir = hargaDiskonMenu(m);
     var hargaHtml = (m.diskon || 0) > 0 ? '<div class="harga"><span style="text-decoration:line-through;color:#999;font-size:14px;">Rp ' + (m.harga||0).toLocaleString('id-ID') + '</span> Rp ' + hargaAkhir.toLocaleString('id-ID') + ' <span style="background:#D32F2F;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;">-' + m.diskon + '%</span></div>' : '<div class="harga">Rp ' + (m.harga||0).toLocaleString('id-ID') + '</div>';
-div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4>'+m.namaOnly+'</h4>' + hargaHtml + teksStokBeranda(m, 'stok-'+i) + tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
+div.innerHTML='<img src="'+m.foto+'" alt="" onclick="bukaDetail('+i+')"><h4 onclick="bukaDetail('+i+')" style="cursor:pointer;">'+m.namaOnly+'</h4>' + hargaHtml + teksStokBeranda(m, 'stok-'+i) + tagHtml+'<div class="menu-actions"><button class="btn-checkout-menu" type="button" onclick="checkoutMenu('+i+')">🛒 Checkout</button><button class="btn-keranjang" type="button" onclick="tambahKeKeranjang('+i+')">+ Keranjang</button></div>';
     grid.appendChild(div);
   });
   var infoEl=document.getElementById('hasilCariMenu');
@@ -1914,6 +1916,57 @@ async function gantiPinSensitifAdmin(){
   document.getElementById('akunPinUlang').value = '';
   alert('PIN berhasil diganti. Pakai PIN baru untuk buka Tab Pengaturan / Akun berikutnya.');
 }
+function catatAktivitasProduk(namaProduk, aksi, qty){
+  try{
+    if(typeof supabaseClient === 'undefined' || !supabaseClient.from || !namaProduk){ return; }
+    supabaseClient.from('aktivitas_produk').insert([{
+      produk: namaProduk, aksi: aksi, qty: qty || 1,
+      customer_nama: (typeof customerNama !== 'undefined' && customerNama) ? customerNama : '-',
+      customer_wa: (typeof customerWA !== 'undefined' && customerWA) ? customerWA : '-'
+    }]).then(function(res){
+      if(res && res.error && !window._aktivitasErrorShown){
+        window._aktivitasErrorShown = true;
+        alert('Aktivitas produk gagal tercatat: ' + res.error.message);
+      }
+    }, function(e){
+      if(!window._aktivitasErrorShown){ window._aktivitasErrorShown = true; alert('Aktivitas produk gagal tercatat.'); }
+    });
+  }catch(e){}
+}
+async function muatAktivitasAdmin(){
+  var panel = document.getElementById('adminPanelAktivitas');
+  if(!panel){ return; }
+  if(!panel.innerHTML){ panel.innerHTML = '<div class="admin-card"><p>Memuat aktivitas produk...</p></div>'; }
+  if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ panel.innerHTML = '<div class="admin-card"><p>Supabase belum tersambung.</p></div>'; return; }
+  var res = await supabaseClient.from('aktivitas_produk').select('*').order('created_at', {ascending:false}).limit(1000);
+  if(res.error){ panel.innerHTML = '<div class="admin-card"><p>Gagal memuat: ' + escapeForumTeks(res.error.message) + '<br>Jalankan PATCH 0 dulu di Supabase.</p></div>'; return; }
+  var data = res.data || [];
+  var map = {}; var list = [];
+  data.forEach(function(a){
+    if(!map[a.produk]){ map[a.produk] = {produk:a.produk, lihat:0, keranjang:0, qtyKeranjang:0}; list.push(map[a.produk]); }
+    if(a.aksi === 'keranjang'){ map[a.produk].keranjang++; map[a.produk].qtyKeranjang += parseInt(a.qty) || 1; }
+    else { map[a.produk].lihat++; }
+  });
+  list.sort(function(x,y){ return (y.lihat + y.keranjang) - (x.lihat + x.keranjang); });
+  var maks = list.length ? (list[0].lihat + list[0].keranjang) : 1;
+  var html = '<div class="admin-card"><h3>📊 Aktivitas Produk</h3><p>Total ' + data.length + ' aktivitas tercatat. Urutan dari yang paling banyak diklik / masuk keranjang.</p>';
+  if(!list.length){ html += '<p>Belum ada aktivitas. Klik produk di Beranda atau masukkan ke keranjang, lalu buka tab ini lagi.</p>'; }
+  list.forEach(function(x, i){
+    var total = x.lihat + x.keranjang;
+    html += '<div style="padding:10px 0;border-bottom:1px dashed #eee;">' +
+      '<b>' + (i+1) + '. ' + escapeForumTeks(x.produk) + '</b>' + (i===0 ? ' 🏆' : '') + '<br>' +
+      '<small>👁️ Dilihat: <b>' + x.lihat + 'x</b> &nbsp; 🛒 Masuk keranjang: <b>' + x.keranjang + 'x</b> (' + x.qtyKeranjang + ' pcs) &nbsp; Total: <b>' + total + '</b></small>' +
+      '<div style="background:#f1f1f1;border-radius:999px;height:10px;margin-top:6px;overflow:hidden;"><div style="background:#D32F2F;height:100%;width:' + Math.round(total / maks * 100) + '%;"></div></div></div>';
+  });
+  html += '</div><div class="admin-card"><h3>Aktivitas Terakhir</h3>';
+  data.slice(0, 30).forEach(function(a){
+    var tgl = a.created_at ? new Date(a.created_at).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '-';
+    html += '<div style="padding:8px 0;border-bottom:1px dashed #eee;"><small>' + tgl + '</small><br>' +
+      (a.aksi === 'keranjang' ? '🛒 <b>' + escapeForumTeks(a.customer_nama || '-') + '</b> memasukkan <b>' + escapeForumTeks(a.produk) + '</b> x' + (a.qty || 1) + ' ke keranjang' : '👁️ <b>' + escapeForumTeks(a.customer_nama || '-') + '</b> melihat <b>' + escapeForumTeks(a.produk) + '</b>') +
+      '</div>';
+  });
+  panel.innerHTML = html + '</div>';
+}
 var adminTabAktif = 'ringkasan';
 function kembaliDariAdminDashboard(){
   document.getElementById('halamanAdminDashboard').style.display = 'none';
@@ -1923,7 +1976,7 @@ function kembaliDariAdminDashboard(){
 function pindahTabAdmin(tab, tanpaScroll){
   if((tab === 'pengaturan' || tab === 'akun') && !pinSensitifTerbuka){
     adminTabAktif = tab;
-    var tabsKunci = ['ringkasan','menu','pesanan','pesan','customer','laporan','pengaturan','akun'];
+    var tabsKunci = ['ringkasan','menu','pesanan','pesan','customer','laporan','aktivitas','pengaturan','akun'];
     tabsKunci.forEach(function(t){
       var btnKunci = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
       var panelKunci = document.getElementById('adminPanel' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -1936,13 +1989,14 @@ function pindahTabAdmin(tab, tanpaScroll){
   }
   if(tab !== 'pengaturan' && tab !== 'akun'){ pinSensitifTerbuka = false; }
   adminTabAktif = tab;
-  var tabs = ['ringkasan','menu','pesanan','pesan','customer','laporan','pengaturan','akun'];
+  var tabs = ['ringkasan','menu','pesanan','pesan','customer','laporan','aktivitas','pengaturan','akun'];
   tabs.forEach(function(t){
     var btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
     var panel = document.getElementById('adminPanel' + t.charAt(0).toUpperCase() + t.slice(1));
     if(btn){ btn.className = 'admin-tab' + (t === tab ? ' aktif' : ''); }
     if(panel){ panel.style.display = (t === tab ? 'block' : 'none'); }
   });
+  if(tab === 'aktivitas'){ muatAktivitasAdmin(); }
   if(!tanpaScroll){ window.scrollTo(0,0); }
 }
 var adminCustomers = [];
@@ -2939,6 +2993,7 @@ function tambahKeKeranjang(i){
   var ada = keranjangList.find(function(x){ return x.nama === m.nama; });
   if(ada){ ada.qty += 1; ada.foto = m.foto; ada.desk = m.desk; ada.stok = m.stok; ada.harga = hargaDiskonMenu(m); ada.diskon = m.diskon || 0; }
   else { keranjangList.push({nama:m.nama, namaOnly:m.namaOnly, harga:hargaDiskonMenu(m), diskon:m.diskon || 0, qty:1, foto:m.foto, desk:m.desk, stok:m.stok}); }
+  catatAktivitasProduk(m.namaOnly, 'keranjang', 1);
   renderKeranjang();
   alert(m.namaOnly+' masuk keranjang! Total jenis: '+keranjangList.length);
   bukaHalamanKeranjang();
@@ -3060,6 +3115,7 @@ function bukaDetail(i){
   if(!m){ alert('Menu tidak ditemukan, refresh halaman dulu'); return; }
   detailIndex = i;
   detailStatisData = null;
+  catatAktivitasProduk(m.namaOnly, 'lihat', 1);
    tampilHalamanDetail(m.namaOnly, hargaDiskonMenu(m), m.desk, m.foto, m.stok, m.fotos, m.berat_gram, m.warna);
 }
 function bukaDetailStatis(namaLengkap,namaOnly,harga,desk,foto,stok){
@@ -3105,6 +3161,7 @@ function tambahKeranjangDariDetail(){
     var fotoDetail = document.getElementById('detailFoto') ? document.getElementById('detailFoto').src : '';
     var deskDetail = document.getElementById('detailDesk') ? document.getElementById('detailDesk').textContent : '-';
     if(adaS){ adaS.qty += qty; adaS.foto = fotoDetail; adaS.desk = deskDetail; adaS.warna = detailWarnaDipilih.join(', '); } else { keranjangList.push({nama:detailStatisData.nama, namaOnly:detailStatisData.namaOnly, harga:detailStatisData.harga, qty:qty, foto:fotoDetail, desk:deskDetail, stok:20, warna:detailWarnaDipilih.join(', ')}); }
+    catatAktivitasProduk(detailStatisData.namaOnly, 'keranjang', qty);
     renderKeranjang();
     alert(detailStatisData.namaOnly + ' x ' + qty + ' masuk keranjang!');
   } else if(detailIndex >= 0){
@@ -3112,6 +3169,7 @@ function tambahKeranjangDariDetail(){
     if(!m || m.stok<=0){ alert('Stok ' + (m?m.namaOnly:'menu') + ' sudah habis'); return; }
     var ada = keranjangList.find(function(x){ return x.nama === m.nama; });
     if(ada){ ada.qty += qty; ada.foto = m.foto; ada.desk = m.desk; ada.stok = m.stok; ada.harga = hargaDiskonMenu(m); ada.warna = detailWarnaDipilih.join(', '); } else { keranjangList.push({nama:m.nama, namaOnly:m.namaOnly, harga:hargaDiskonMenu(m), qty:qty, foto:m.foto, desk:m.desk, stok:m.stok, warna:detailWarnaDipilih.join(', ')}); }
+    catatAktivitasProduk(m.namaOnly, 'keranjang', qty);
     renderKeranjang();
     alert(m.namaOnly + ' x ' + qty + ' masuk keranjang!');
   }
