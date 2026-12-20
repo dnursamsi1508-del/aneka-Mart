@@ -730,7 +730,7 @@
     <p>Klik foto / nama menu untuk lihat halaman menu itu lagi.</p>
   </div>
   <div id="listKeranjang"></div>
-  <div id="totalKeranjang" class="total-keranjang" style="display:none;"><span>Total Mie</span><span id="totalKeranjangNilai">Rp 0</span></div>
+  <div id="totalKeranjang" class="total-keranjang" style="display:none;"><span>Total Produk</span><span id="totalKeranjangNilai">Rp 0</span></div>
     <button id="btnCheckoutKeranjang" class="btn-utama hijau" type="button" onclick="checkoutDariKeranjang()" style="display:none;">Checkout ➤</button>
 </div>
 
@@ -799,7 +799,7 @@
     <input id="ckOngkirTampil" type="text" readonly placeholder="Otomatis setelah pilih Antar / Ambil">
     <div id="boxCekRute" style="display:none;margin-top:6px;"><a id="linkCekRute" href="#" target="_blank">Cek Rute di Google Maps ➤</a></div>
     <label>Pilih Menu</label>
-    <select id="ckMenu">
+    <select id="ckMenu" onchange="ckMultiItems=[];">
       <option value="">-- Klik untuk pilih menu --</option>
     </select>
     <label>Quantity (Qty)</label>
@@ -946,6 +946,13 @@ var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 <script>
 var ckAntar='';
 var ckBayar='';
+var ckMultiItems=[];
+function totalMultiCheckout(){ return ckMultiItems.reduce(function(t,x){ return t+(x.harga*x.qty); },0); }
+function qtyMultiCheckout(){ return ckMultiItems.reduce(function(t,x){ return t+x.qty; },0); }
+function beratMultiCheckout(){ return ckMultiItems.reduce(function(t,x){ var m=daftarMenu.find(function(d){ return d.nama===x.nama; }); var b=m?(parseInt(m.berat_gram||0)||0):0; if(b<=0){ b=500; } return t+(b*x.qty); },0); }
+function namaMultiCheckout(){ return ckMultiItems.map(function(x){ return x.namaOnly+' x'+x.qty; }).join(' + '); }
+function detailMultiWA(){ return ckMultiItems.map(function(x){ return x.namaOnly+(x.warna?'\nWarna         : '+x.warna:'')+'\n'+x.qty+' Qty x Rp '+x.harga.toLocaleString('id-ID')+' = Rp '+(x.harga*x.qty).toLocaleString('id-ID'); }).join('\n'); }
+function barisMultiStrukHtml(){ return ckMultiItems.map(function(x){ return '<tr><td>'+x.namaOnly+(x.warna?'<br><small style="color:#222;">Warna: '+x.warna+'</small>':'')+'</td><td>'+x.qty+' x Rp '+x.harga.toLocaleString('id-ID')+'</td><td>Rp '+(x.harga*x.qty).toLocaleString('id-ID')+'</td></tr>'; }).join(''); }
 var ckKurir='';
 var ckLayanan='';
 var ckBeratGram=0;
@@ -975,14 +982,29 @@ function hitungJarakGarisLurusKm(lat1,lng1,lat2,lng2){
   var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
   return 2*R*Math.asin(Math.sqrt(a));
 }
+var tarifJarakList = [
+  {jarak_maks_km:2, tarif:5000},
+  {jarak_maks_km:5, tarif:10000},
+  {jarak_maks_km:10, tarif:13000},
+  {jarak_maks_km:15, tarif:17500},
+  {jarak_maks_km:20, tarif:20000},
+  {jarak_maks_km:30, tarif:35000},
+  {jarak_maks_km:9999, tarif:60000}
+];
+async function muatTarifJarak(){
+  try{
+    if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ return; }
+    var res = await supabaseClient.from('tarif_kurir_jarak').select('*').order('jarak_maks_km', {ascending:true});
+    if(!res.error && res.data && res.data.length){
+      tarifJarakList = res.data.map(function(r){ return {jarak_maks_km:parseFloat(r.jarak_maks_km), tarif:parseInt(r.tarif) || 0}; }).filter(function(r){ return !isNaN(r.jarak_maks_km); });
+    }
+  }catch(e){}
+}
 function ongkirDariJarak(km){
-  if(km<=2) return 5000;
-  if(km<=5) return 10000;
-  if(km<=10) return 13000;
-  if(km<=15) return 17500;
-  if(km<=20) return 20000;
-  if(km<=30) return 35000;
-  return 60000;
+  for(var i=0;i<tarifJarakList.length;i++){
+    if(km <= tarifJarakList[i].jarak_maks_km){ return tarifJarakList[i].tarif; }
+  }
+  return tarifJarakList.length ? tarifJarakList[tarifJarakList.length-1].tarif : 60000;
 }
 function buatLinkRute(latCust,lngCust){
   return 'https://www.google.com/maps/dir/?api=1&origin='+KEDAI_LAT+','+KEDAI_LNG+'&destination='+latCust+','+lngCust+'&travelmode=driving';
@@ -1082,7 +1104,9 @@ function bukaOpsiAntar(){
   var idxMenu=daftarMenu.findIndex(function(m){return m.nama===menuVal;});
   if(idxMenu<0){alert('Menu tidak ditemukan, refresh halaman dulu');return;}
   if(daftarMenu[idxMenu].stok<=0){alert('Stok '+daftarMenu[idxMenu].namaOnly+' sudah habis, silakan pilih menu lain');return;}
-  if(porsiNum>daftarMenu[idxMenu].stok){alert('Quantity (Qty) melebihi stok! Stok '+daftarMenu[idxMenu].namaOnly+' tinggal '+daftarMenu[idxMenu].stok+' Qty');return;}
+  if(ckMultiItems.length){
+    for(var mi=0;mi<ckMultiItems.length;mi++){ var mm2=daftarMenu.find(function(d){ return d.nama===ckMultiItems[mi].nama; }); if(mm2 && ckMultiItems[mi].qty>mm2.stok){ alert('Qty '+ckMultiItems[mi].namaOnly+' melebihi stok! Stok tinggal '+mm2.stok); return; } }
+  } else if(porsiNum>daftarMenu[idxMenu].stok){alert('Quantity (Qty) melebihi stok! Stok '+daftarMenu[idxMenu].namaOnly+' tinggal '+daftarMenu[idxMenu].stok+' Qty');return;}
   ckKurir = document.getElementById('ckKurir') ? document.getElementById('ckKurir').value : '';
   ckLayanan = document.getElementById('ckLayanan') ? document.getElementById('ckLayanan').value : '';
   if(['JNE','J&T Express','SiCepat','Paxel'].indexOf(ckKurir) >= 0 && !ckLayanan){
@@ -1104,7 +1128,7 @@ async function hitungOngkirEkspedisi(){
   var menuBerat = daftarMenu.find(function(m){ return m.nama === document.getElementById('ckMenu').value; });
   var beratPerPorsi = menuBerat ? (parseInt(menuBerat.berat_gram || menuBerat.beratGram || 0) || 0) : 0;
   if(beratPerPorsi <= 0){ beratPerPorsi = 500; }
-  ckBeratGram = (porsiNum * beratPerPorsi) + 100;
+  ckBeratGram = (ckMultiItems.length ? beratMultiCheckout() : (porsiNum * beratPerPorsi)) + 100;
   ckZona = zonaDariJarak(ckJarakKm || 0);
   var beratKg = Math.max(1, Math.ceil(ckBeratGram / 1000));
   var tarifPerKg = 15000;
@@ -1160,6 +1184,7 @@ async function pilihAntar(v){
         ckJarakSumber='garis lurus (OSRM gagal)';
       }
     }
+    await muatTarifJarak();
     ckOngkir=ongkirDariJarak(ckJarakKm);
     if(isEkspedisiBerat(ckKurir)){ await hitungOngkirEkspedisi(); }
   }
@@ -1271,7 +1296,7 @@ function pilihBayar(v){
     var porsiKonf = parseInt(document.getElementById('ckPorsi').value.trim()) || 0;
     var menuObjKonf = daftarMenu.find(function(m){ return m.nama === menuKonf; });
     var hargaKonf = menuObjKonf ? hargaDiskonMenu(menuObjKonf) : 0;
-    var totalKonf = (hargaKonf * porsiKonf) + ckOngkir;
+    var totalKonf = (ckMultiItems.length ? totalMultiCheckout() : (hargaKonf * porsiKonf)) + ckOngkir;
     ckBayarTertunda = v;
     ckBuktiTransferData = '';
     ckBuktiTransferUrl = '';
@@ -1302,7 +1327,7 @@ function pilihBayar(v){
   var hargaNormal=menuObj? menuObj.harga : 0;
   var diskonPersen=menuObj? (menuObj.diskon || 0) : 0;
   var hargaSatuan=menuObj? hargaDiskonMenu(menuObj) : 0;
-  var totalHarga=hargaSatuan*porsiNum;
+  var totalHarga=ckMultiItems.length ? totalMultiCheckout() : hargaSatuan*porsiNum;
   var totalBayar=totalHarga+ckOngkir;
   var garis='------------------------------\n';
   var menuTampil=menuObj? menuObj.namaOnly : menu;
@@ -1319,8 +1344,8 @@ function pilihBayar(v){
   var zonaStruk = (typeof ckZona !== 'undefined' && ckZona) ? ckZona : '-';
   var jarakStruk = (ckAntar === 'Antar ke Lokasi' ? ckJarakKm.toFixed(1) + ' km (' + ckJarakSumber + ')' : '-');
   var ongkirStruk = (ckAntar === 'Ambil ke Kedai' ? 'Gratis' : 'Rp ' + ckOngkir.toLocaleString('id-ID'));
-  ckStrukWA = '🧾 *STRUK PESANAN - ' + namaTokoStruk + '*\n━━━━━━━━━━━━━━━━━━\n🧾 No. Pesanan : ' + ckOrderId + '\n📅 Tanggal : ' + tglStruk + '\n🏪 Toko : ' + namaTokoStruk + '\n📍 Alamat Toko : ' + alamatTokoStruk + '\n━━━━━━━━━━━━━━━━━━\n👤 *PENERIMA*\nNama : ' + nama + '\nNo. WA : ' + (wa || '-') + '\nAlamat : ' + alamat + '\nLink Maps : ' + map + '\n━━━━━━━━━━━━━━━━━━\n🛒 *DETAIL PESANAN*\n' + menuTampil + '\n' + barisWarnaWA + porsi + ' x Rp ' + hargaSatuan.toLocaleString('id-ID') + ' = Rp ' + totalHarga.toLocaleString('id-ID') + '\n' + (barisDiskon ? barisDiskon : '') + '━━━━━━━━━━━━━━━━━━\n🚚 *PENGIRIMAN*\nPengiriman : ' + ckAntar + '\nKurir : ' + (ckKurir || '-') + '\nLayanan : ' + layananStruk + '\nBerat : ' + beratStruk + '\nZona : ' + zonaStruk + '\nJarak : ' + jarakStruk + '\n━━━━━━━━━━━━━━━━━━\n💰 *RINCIAN BIAYA*\nSubtotal Produk : Rp ' + totalHarga.toLocaleString('id-ID') + '\nOngkir : ' + ongkirStruk + '\n*TOTAL BAYAR : Rp ' + totalBayar.toLocaleString('id-ID') + '*\nPembayaran : ' + ckBayar + '\n━━━━━━━━━━━━━━━━━━\nCek Rute : ' + (ckRuteLink ? ckRuteLink : '-') + '\n\n✅ Mohon konfirmasi pesanan saya, terima kasih!';
-  document.getElementById('txtStruk').innerHTML = '<div class="struk-head"><b>🧾 ' + namaTokoStruk + '</b><small>STRUK PESANAN • ' + ckOrderId + ' • ' + tglStruk + '</small></div><div class="struk-body"><div class="struk-seksi">PENERIMA</div><div class="struk-baris"><span>Nama</span><span>' + nama + '</span></div><div class="struk-baris"><span>No. WA</span><span>' + (wa || '-') + '</span></div><div class="struk-baris"><span>Alamat</span><span>' + alamat + '</span></div><div class="struk-seksi">DETAIL PESANAN</div><table class="struk-tabel"><tr><th>Produk</th><th>Qty</th><th>Subtotal</th></tr><tr><td>' + menuTampil + '<br><small style="color:#222;">Warna: ' + warnaStruk + '</small>' + (barisDiskon ? '<br><small style="color:#888;">Diskon ' + diskonPersen + '% (Normal Rp ' + hargaNormal.toLocaleString('id-ID') + ')</small>' : '') + '</td><td>' + porsiNum + ' x Rp ' + hargaSatuan.toLocaleString('id-ID') + '</td><td>Rp ' + totalHarga.toLocaleString('id-ID') + '</td></tr></table><div class="struk-seksi">PENGIRIMAN</div><div class="struk-baris"><span>Pengiriman</span><span>' + ckAntar + '</span></div><div class="struk-baris"><span>Kurir / Layanan</span><span>' + (ckKurir || '-') + ' / ' + layananStruk + '</span></div><div class="struk-baris"><span>Berat / Zona / Jarak</span><span>' + beratStruk + ' / ' + zonaStruk + ' / ' + jarakStruk + '</span></div><div class="struk-total"><div class="struk-baris"><span>Subtotal Produk</span><span>Rp ' + totalHarga.toLocaleString('id-ID') + '</span></div><div class="struk-baris"><span>Ongkir</span><span>' + ongkirStruk + '</span></div><div class="struk-baris"><span>TOTAL BAYAR</span><span>Rp ' + totalBayar.toLocaleString('id-ID') + '</span></div><div class="struk-baris"><span>Pembayaran</span><span>' + ckBayar + '</span></div></div></div><div class="struk-foot">Terima kasih sudah pesan di ' + namaTokoStruk + ' • Tunjukkan struk ini ke Owner saat ambil / terima pesanan</div>';
+  ckStrukWA = '🧾 *STRUK PESANAN - ' + namaTokoStruk + '*\n━━━━━━━━━━━━━━━━━━\n🧾 No. Pesanan : ' + ckOrderId + '\n📅 Tanggal : ' + tglStruk + '\n🏪 Toko : ' + namaTokoStruk + '\n📍 Alamat Toko : ' + alamatTokoStruk + '\n━━━━━━━━━━━━━━━━━━\n👤 *PENERIMA*\nNama : ' + nama + '\nNo. WA : ' + (wa || '-') + '\nAlamat : ' + alamat + '\nLink Maps : ' + map + '\n━━━━━━━━━━━━━━━━━━\n🛒 *DETAIL PESANAN*\n' + (ckMultiItems.length ? detailMultiWA() + '\n' : menuTampil + '\n' + barisWarnaWA + porsi + ' x Rp ' + hargaSatuan.toLocaleString('id-ID') + ' = Rp ' + totalHarga.toLocaleString('id-ID') + '\n' + (barisDiskon ? barisDiskon : '')) + '━━━━━━━━━━━━━━━━━━\n🚚 *PENGIRIMAN*\nPengiriman : ' + ckAntar + '\nKurir : ' + (ckKurir || '-') + '\nLayanan : ' + layananStruk + '\nBerat : ' + beratStruk + '\nZona : ' + zonaStruk + '\nJarak : ' + jarakStruk + '\n━━━━━━━━━━━━━━━━━━\n💰 *RINCIAN BIAYA*\nSubtotal Produk : Rp ' + totalHarga.toLocaleString('id-ID') + '\nOngkir : ' + ongkirStruk + '\n*TOTAL BAYAR : Rp ' + totalBayar.toLocaleString('id-ID') + '*\nPembayaran : ' + ckBayar + '\n━━━━━━━━━━━━━━━━━━\nCek Rute : ' + (ckRuteLink ? ckRuteLink : '-') + '\n\n✅ Mohon konfirmasi pesanan saya, terima kasih!';
+  document.getElementById('txtStruk').innerHTML = '<div class="struk-head"><b>🧾 ' + namaTokoStruk + '</b><small>STRUK PESANAN • ' + ckOrderId + ' • ' + tglStruk + '</small></div><div class="struk-body"><div class="struk-seksi">PENERIMA</div><div class="struk-baris"><span>Nama</span><span>' + nama + '</span></div><div class="struk-baris"><span>No. WA</span><span>' + (wa || '-') + '</span></div><div class="struk-baris"><span>Alamat</span><span>' + alamat + '</span></div><div class="struk-seksi">DETAIL PESANAN</div><table class="struk-tabel"><tr><th>Produk</th><th>Qty</th><th>Subtotal</th></tr>' + (ckMultiItems.length ? barisMultiStrukHtml() : '<tr><td>' + menuTampil + '<br><small style="color:#222;">Warna: ' + warnaStruk + '</small>' + (barisDiskon ? '<br><small style="color:#888;">Diskon ' + diskonPersen + '% (Normal Rp ' + hargaNormal.toLocaleString('id-ID') + ')</small>' : '') + '</td><td>' + porsiNum + ' x Rp ' + hargaSatuan.toLocaleString('id-ID') + '</td><td>Rp ' + totalHarga.toLocaleString('id-ID') + '</td></tr>') + '</table><div class="struk-seksi">PENGIRIMAN</div><div class="struk-baris"><span>Pengiriman</span><span>' + ckAntar + '</span></div><div class="struk-baris"><span>Kurir / Layanan</span><span>' + (ckKurir || '-') + ' / ' + layananStruk + '</span></div><div class="struk-baris"><span>Berat / Zona / Jarak</span><span>' + beratStruk + ' / ' + zonaStruk + ' / ' + jarakStruk + '</span></div><div class="struk-total"><div class="struk-baris"><span>Subtotal Produk</span><span>Rp ' + totalHarga.toLocaleString('id-ID') + '</span></div><div class="struk-baris"><span>Ongkir</span><span>' + ongkirStruk + '</span></div><div class="struk-baris"><span>TOTAL BAYAR</span><span>Rp ' + totalBayar.toLocaleString('id-ID') + '</span></div><div class="struk-baris"><span>Pembayaran</span><span>' + ckBayar + '</span></div></div></div><div class="struk-foot">Terima kasih sudah pesan di ' + namaTokoStruk + ' • Tunjukkan struk ini ke Owner saat ambil / terima pesanan</div>';
   document.getElementById('boxStruk').style.display='block';
 }
 var daftarMenu=[];
@@ -1405,6 +1430,7 @@ try{
   var keranjangTersimpan = JSON.parse(localStorage.getItem('keranjangMieTekTek') || 'null');
   if(keranjangTersimpan && keranjangTersimpan.length){ keranjangList = keranjangTersimpan; }
 }catch(e){}
+function toggleDipilihKeranjang(idx, cb){ if(keranjangList[idx]){ keranjangList[idx].dipilih = cb.checked; renderKeranjang(); } }
 function renderKeranjang(){
   try{ localStorage.setItem('keranjangMieTekTek', JSON.stringify(keranjangList)); }catch(e){}
   var list = document.getElementById('listKeranjang');
@@ -1420,19 +1446,20 @@ function renderKeranjang(){
     return;
   }
   var total = 0;
+  var dipilihCount = 0;
   var html = '';
   keranjangList.forEach(function(item,idx){
     var cari = daftarMenu.find(function(m){ return m.nama === item.nama; });
     var foto = item.foto || (cari ? cari.foto : 'mie.png');
     var hargaEfektif = cari ? hargaDiskonMenu(cari) : item.harga;
     var sub = hargaEfektif * item.qty;
-    total += sub;
-    html += '<div class="kartu-keranjang"><img src="'+foto+'" alt="" onclick="bukaDetailDariKeranjang('+idx+')"><div class="kartu-keranjang-info"><b onclick="bukaDetailDariKeranjang('+idx+')">'+item.namaOnly+'</b><div class="harga-keranjang">Rp '+hargaEfektif.toLocaleString('id-ID')+'</div><div class="qty-keranjang">Jumlah: '+item.qty+' x Rp '+hargaEfektif.toLocaleString('id-ID')+' = Rp '+sub.toLocaleString('id-ID')+'</div></div><button class="btn-hapus-keranjang" type="button" onclick="event.stopPropagation();hapusKeranjang('+idx+')">Hapus</button></div>';
+    if(item.dipilih !== false){ total += sub; dipilihCount++; }
+    html += '<div class="kartu-keranjang"><input type="checkbox" '+(item.dipilih !== false ? 'checked' : '')+' onchange="toggleDipilihKeranjang('+idx+',this)" style="width:22px;height:22px;flex:none;align-self:center;"><img src="'+foto+'" alt="" onclick="bukaDetailDariKeranjang('+idx+')"><div class="kartu-keranjang-info"><b onclick="bukaDetailDariKeranjang('+idx+')">'+item.namaOnly+'</b><div class="harga-keranjang">Rp '+hargaEfektif.toLocaleString('id-ID')+'</div><div class="qty-keranjang">Jumlah: '+item.qty+' x Rp '+hargaEfektif.toLocaleString('id-ID')+' = Rp '+sub.toLocaleString('id-ID')+'</div></div><button class="btn-hapus-keranjang" type="button" onclick="event.stopPropagation();hapusKeranjang('+idx+')">Hapus</button></div>';
   });
   list.innerHTML = html;
   if(totalNilai){ totalNilai.textContent = 'Rp ' + total.toLocaleString('id-ID'); }
   if(totalEl){ totalEl.style.display = 'flex'; }
-  if(btnCheckout){ btnCheckout.style.display = 'block'; }
+  if(btnCheckout){ btnCheckout.style.display = 'block'; btnCheckout.textContent = dipilihCount ? 'Checkout ('+dipilihCount+' produk) ➤' : 'Centang produk dulu'; btnCheckout.disabled = !dipilihCount; btnCheckout.style.opacity = dipilihCount ? '1' : '.5'; }
 }
 var forumPosts = [{nama:'Owner - Pak Doni', teks:'Selamat datang! Silakan tanya soal menu, level pedas, ongkir, atau kasih saran. Kami jawab di sini ya.', waktu:'Selamat datang'}];
 function escapeForumTeks(s){
@@ -1994,6 +2021,9 @@ function waAngkaToko(){
 }
 var daftarKurirSemua = ['Kurir Toko','GoSend','GrabExpress','JNE','J&T Express','SiCepat','Paxel'];
 function kurirAktifList(){ try{ var a=JSON.parse(tokoPengaturan.kurir_aktif||'null'); if(Array.isArray(a)){ return a; } }catch(e){} return daftarKurirSemua.slice(); }
+var daftarPembayaranSemua = ['Transfer Bank','QRIS','E Wallet'];
+function pembayaranAktifList(){ try{ var a=JSON.parse(tokoPengaturan.metode_pembayaran_aktif||'null'); if(Array.isArray(a)){ return a; } }catch(e){} return daftarPembayaranSemua.slice(); }
+function htmlPilihanPembayaranAdmin(){ var aktif=pembayaranAktifList(); var h='<label>Pilihan Metode Pembayaran yang Muncul di Checkout (centang = muncul)</label>'; daftarPembayaranSemua.forEach(function(k,i){ h+='<label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0;"><input id="pgBayar'+i+'" type="checkbox" value="'+k+'"'+(aktif.indexOf(k)>=0?' checked':'')+' style="width:auto;"> '+k+'</label>'; }); return h; }
 function terapkanKurirCheckout(){ var aktif=kurirAktifList(); var sel=document.getElementById('ckKurir'); if(sel){ for(var i=0;i<sel.options.length;i++){ var v=sel.options[i].value; if(v){ var tampil=aktif.indexOf(v)>=0; sel.options[i].style.display=tampil?'':'none'; sel.options[i].disabled=!tampil; } } if(sel.value&&aktif.indexOf(sel.value)<0){ sel.value=''; } } var adaEkspedisi=['JNE','J&T Express','SiCepat','Paxel'].some(function(k){ return aktif.indexOf(k)>=0; }); var box=document.getElementById('boxLayananEkspedisi'); if(box){ box.style.display=adaEkspedisi?'block':'none'; } if(!adaEkspedisi&&document.getElementById('ckLayanan')){ document.getElementById('ckLayanan').value=''; } }
 function htmlPilihanKurirAdmin(){ var aktif=kurirAktifList(); var h='<label>Kurir / Ekspedisi yang Muncul di Checkout (centang = muncul)</label>'; daftarKurirSemua.forEach(function(k,i){ h+='<label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0;"><input id="pgKurir'+i+'" type="checkbox" value="'+k+'"'+(aktif.indexOf(k)>=0?' checked':'')+' style="width:auto;"> '+k+'</label>'; }); return h; }
 function terapkanPengaturanToko(){
@@ -2105,13 +2135,19 @@ async function simpanRekeningBankAdmin(){
 function isiOpsiPembayaranCheckout(){
   var box = document.getElementById('opsiBayar');
   if(box){
+    var aktif = pembayaranAktifList();
     var htmlBox = '';
-    if(!daftarRekeningBank.length){ htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'Transfer Bank\')">🏦 Transfer Bank</button>'; }
-    else {
-      daftarRekeningBank.forEach(function(r, i){
-        htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayarRekening(' + i + ')">🏦 ' + escapeForumTeks(teksRekeningBank(r)) + '</button>';
-      });
+    if(aktif.indexOf('Transfer Bank') >= 0){
+      if(!daftarRekeningBank.length){ htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'Transfer Bank\')">🏦 Transfer Bank</button>'; }
+      else {
+        daftarRekeningBank.forEach(function(r, i){
+          htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayarRekening(' + i + ')">🏦 ' + escapeForumTeks(teksRekeningBank(r)) + '</button>';
+        });
+      }
     }
+    if(aktif.indexOf('QRIS') >= 0){ htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'QRIS\')">📱 QRIS</button>'; }
+    if(aktif.indexOf('E Wallet') >= 0){ htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'E Wallet\')">👛 E Wallet</button>'; }
+    if(!htmlBox){ htmlBox = '<div class="hint">Metode pembayaran belum tersedia. Hubungi toko via WhatsApp.</div>'; }
     box.innerHTML = htmlBox;
   }
 }
@@ -2127,7 +2163,7 @@ async function muatPengaturanToko(){
     if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ terapkanPengaturanToko(); return; }
     var res = await supabaseClient.from('pengaturan').select('*').eq('id', 1).maybeSingle();
     if(!res.error && res.data){
-tokoPengaturan = {nama_toko:res.data.nama_toko || tokoPengaturan.nama_toko, jam_buka:res.data.jam_buka || tokoPengaturan.jam_buka, alamat:res.data.alamat || tokoPengaturan.alamat, link_maps:res.data.link_maps || tokoPengaturan.link_maps, wa_toko:res.data.wa_toko || tokoPengaturan.wa_toko, status_toko:res.data.status_toko || 'Buka', logo_url:res.data.logo_url || '', logo_admin_url:res.data.logo_admin_url || '', tiktok:res.data.tiktok || '', facebook:res.data.facebook || '', instagram:res.data.instagram || '', rekening_bank:res.data.rekening_bank || tokoPengaturan.rekening_bank || '[]', kurir_aktif:(res.data.kurir_aktif===null||res.data.kurir_aktif===undefined)?tokoPengaturan.kurir_aktif:res.data.kurir_aktif};
+tokoPengaturan = {nama_toko:res.data.nama_toko || tokoPengaturan.nama_toko, jam_buka:res.data.jam_buka || tokoPengaturan.jam_buka, alamat:res.data.alamat || tokoPengaturan.alamat, link_maps:res.data.link_maps || tokoPengaturan.link_maps, wa_toko:res.data.wa_toko || tokoPengaturan.wa_toko, status_toko:res.data.status_toko || 'Buka', logo_url:res.data.logo_url || '', logo_admin_url:res.data.logo_admin_url || '', tiktok:res.data.tiktok || '', facebook:res.data.facebook || '', instagram:res.data.instagram || '', rekening_bank:res.data.rekening_bank || tokoPengaturan.rekening_bank || '[]', kurir_aktif:(res.data.kurir_aktif===null||res.data.kurir_aktif===undefined)?tokoPengaturan.kurir_aktif:res.data.kurir_aktif, metode_pembayaran_aktif:(res.data.metode_pembayaran_aktif===null||res.data.metode_pembayaran_aktif===undefined)?tokoPengaturan.metode_pembayaran_aktif:res.data.metode_pembayaran_aktif};
     }
   }catch(e){}
   terapkanPengaturanToko();
@@ -2166,6 +2202,8 @@ async function simpanPengaturanAdmin(){
   var logoAdmin = document.getElementById('pgLogoAdmin').value.trim();
   var kurirAktifBaru = tokoPengaturan.kurir_aktif || '[]';
   if(document.getElementById('pgKurir0')){ var pilihanKurir=[]; daftarKurirSemua.forEach(function(k,i){ var cb=document.getElementById('pgKurir'+i); if(cb&&cb.checked){ pilihanKurir.push(k); } }); kurirAktifBaru=JSON.stringify(pilihanKurir); }
+  var pembayaranAktifBaru = tokoPengaturan.metode_pembayaran_aktif || '["Transfer Bank","QRIS","E Wallet"]';
+  if(document.getElementById('pgBayar0')){ var pilihanBayar=[]; daftarPembayaranSemua.forEach(function(k,i){ var cb=document.getElementById('pgBayar'+i); if(cb&&cb.checked){ pilihanBayar.push(k); } }); pembayaranAktifBaru=JSON.stringify(pilihanBayar); }
   if(!nama || !jam || !alamat || !wa){ alert('Isi Nama Toko, Jam Buka, Alamat, dan No WA dulu'); return; }
   if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ alert('Supabase belum siap'); return; }
   if(fotoLogoTokoFile){
@@ -2182,15 +2220,17 @@ async function simpanPengaturanAdmin(){
     var pubLogoAdmin = supabaseClient.storage.from('menu-foto').getPublicUrl(logoAdminFileName);
     logoAdmin = pubLogoAdmin.data.publicUrl;
   }
-var dataBaru = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, tiktok:tiktok, facebook:facebook, instagram:instagram, rekening_bank:tokoPengaturan.rekening_bank || '[]', kurir_aktif:kurirAktifBaru};
+var dataBaru = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, tiktok:tiktok, facebook:facebook, instagram:instagram, rekening_bank:tokoPengaturan.rekening_bank || '[]', 
+kurir_aktif:kurirAktifBaru, metode_pembayaran_aktif:pembayaranAktifBaru};
   var res = await supabaseClient.from('pengaturan').upsert([dataBaru]);
-  if(res.error && (String(res.error.message || '').indexOf('column') >= 0 || String(res.error.message || '').indexOf('facebook') >= 0 || String(res.error.message || '').indexOf('tiktok') >= 0 || String(res.error.message || '').indexOf('instagram') >= 0 || String(res.error.message || '').indexOf('kurir_aktif') >= 0)){
+  if(res.error && (String(res.error.message || '').indexOf('column') >= 0 || String(res.error.message || '').indexOf('facebook') >= 0 || String(res.error.message || '').indexOf('tiktok') >= 0 || String(res.error.message || '').indexOf('instagram') >= 0 || String(res.error.message || '').indexOf('kurir_aktif') >= 0 || String(res.error.message || '').indexOf('metode_pembayaran_aktif') >= 0)){
     var dataTanpaSosmed = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, rekening_bank:tokoPengaturan.rekening_bank || '[]'};
     res = await supabaseClient.from('pengaturan').upsert([dataTanpaSosmed]);
     if(!res.error){ alert('Pengaturan utama tersimpan, tapi ada kolom yang belum ada di Supabase (TikTok / Facebook / Instagram / kurir_aktif). Jalankan SQL tambah kolom di Supabase, lalu Simpan lagi.'); }
   }
   if(res.error){ alert('Gagal simpan pengaturan: ' + res.error.message); return; }
   tokoPengaturan = dataBaru;
+  isiOpsiPembayaranCheckout();
   fotoLogoTokoFile = null;
   fotoLogoAdminFile = null;
   terapkanPengaturanToko();
@@ -2413,6 +2453,7 @@ async function renderAdminDashboard(){
     '<img id="previewLogoAdmin" src="' + escapeForumTeks(tokoPengaturan.logo_admin_url) + '" style="display:' + (tokoPengaturan.logo_admin_url ? 'block' : 'none') + ';width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;">' +
     '<small style="color:#888;">1 gambar ini dipakai 2 tempat otomatis: di samping Dashboard Admin dan di samping ANEKA MART di header customer. Kosongkan = kembali ke 🍜 di kedua tempat.</small>' +
     htmlPilihanKurirAdmin() +
+    htmlPilihanPembayaranAdmin() +
     '<button class="btn-utama" type="button" onclick="simpanPengaturanAdmin()" style="margin-top:14px;">Simpan Pengaturan</button></div></div>' +
     '<div class="admin-card"><h2>Status Sekarang</h2><p>Nama: ' + escapeForumTeks(tokoPengaturan.nama_toko) + ' • Jam: ' + escapeForumTeks(tokoPengaturan.jam_buka) + ' • Status: ' + escapeForumTeks(tokoPengaturan.status_toko) + ' • WA: ' + escapeForumTeks(tokoPengaturan.wa_toko) + '</p>' +
     '<p>Kalau status Tutup Sementara, customer melihat banner merah di atas Hero dan tidak bisa buka Checkout.</p></div>';
@@ -2856,12 +2897,21 @@ function hapusKeranjang(idx){
   renderKeranjang();
 }
 function checkoutDariKeranjang(){
-  if(!keranjangList.length) return;
-  var item = keranjangList[0];
-  ckWarnaDipilih = item.warna || '';
+  var dipilih = keranjangList.filter(function(x){ return x.dipilih !== false; });
+  if(!dipilih.length){ alert('Centang dulu produk yang mau di-checkout'); return; }
+  for(var i=0;i<dipilih.length;i++){
+    var m = daftarMenu.find(function(d){ return d.nama === dipilih[i].nama; });
+    if(m && m.stok <= 0){ alert('Stok '+dipilih[i].namaOnly+' sudah habis, hilangkan centangnya dulu'); return; }
+    if(m && dipilih[i].qty > m.stok){ alert('Qty '+dipilih[i].namaOnly+' melebihi stok! Stok tinggal '+m.stok); return; }
+  }
+  ckMultiItems = dipilih.map(function(x){
+    var mm = daftarMenu.find(function(d){ return d.nama === x.nama; });
+    return {nama:x.nama, namaOnly:x.namaOnly, qty:x.qty, harga:mm ? hargaDiskonMenu(mm) : x.harga, warna:x.warna || ''};
+  });
+  ckWarnaDipilih = ckMultiItems.filter(function(x){ return x.warna; }).map(function(x){ return x.namaOnly+': '+x.warna; }).join(', ');
   var opt = document.getElementById('ckMenu');
-  if(opt){ opt.value = item.nama; }
-  document.getElementById('ckPorsi').value = item.qty;
+  if(opt){ opt.value = ckMultiItems[0].nama; }
+  document.getElementById('ckPorsi').value = qtyMultiCheckout();
   bukaHalamanCheckout();
 }
 var ckWarnaDipilih = '';
@@ -3129,6 +3179,7 @@ function checkoutMenu(i){
   var m = daftarMenu[i];
   if(!m){ alert('Menu tidak ditemukan, refresh halaman dulu'); return; }
   if(m.stok<=0){ alert('Stok '+m.namaOnly+' sudah habis, silakan pilih menu lain'); return; }
+  ckMultiItems = [];
   var opt = document.getElementById('ckMenu');
   if(opt){
     opt.value = m.nama;
@@ -3142,6 +3193,7 @@ function checkoutMenuStatis(namaMenu){
     tampilHalamanIdentitas({fn:'checkoutMenuStatis', nama:namaMenu}, 'Kamu pilih: ' + namaMenu + ' - Checkout');
     return;
   }
+  ckMultiItems = [];
   var opt = document.getElementById('ckMenu');
   if(opt){ opt.value = namaMenu; }
   document.getElementById('ckPorsi').value = 1;
@@ -3173,6 +3225,7 @@ async function loadMenus(){
 }
 loadMenus();
 muatPengaturanToko();
+muatTarifJarak();
 tampilProfilCustomer();
 renderKeranjang();
 setInterval(loadMenus,30000);
@@ -3195,6 +3248,7 @@ async function selesaikanPesanan(){
       var menuPdf = daftarMenu.find(function(m){ return m.nama === menu; });
       var hargaPdf = menuPdf ? hargaDiskonMenu(menuPdf) : 0;
       var totalProdukPdf = hargaPdf * jumlah;
+      if(ckMultiItems.length){ totalProdukPdf = totalMultiCheckout(); hargaPdf = jumlah ? Math.round(totalProdukPdf / jumlah) : 0; }
       var totalBayarPdf = totalProdukPdf + ckOngkir;
       var tglPdf = new Date().toLocaleString('id-ID', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
       var docPdf = new window.jspdf.jsPDF({unit:'mm', format:'a4', orientation:'portrait'});
@@ -3261,7 +3315,7 @@ async function selesaikanPesanan(){
       docPdf.setTextColor(30, 30, 30);
       docPdf.setFont('helvetica', 'bold');
       docPdf.setFontSize(10);
-      var namaProdukPdf = String((menuPdf ? menuPdf.namaOnly : menu) || '-');
+      var namaProdukPdf = String((ckMultiItems.length ? namaMultiCheckout() : (menuPdf ? menuPdf.namaOnly : menu)) || '-');
       var potongProduk = docPdf.splitTextToSize(namaProdukPdf, 95);
       docPdf.text(potongProduk, 17, yPdf);
       docPdf.setFont('helvetica', 'normal');
@@ -3328,7 +3382,21 @@ async function selesaikanPesanan(){
   } else {
     alert('Pesanan Dikirim! Terima Kasih Atas Kepercayaannya');
   }
-   var idx=daftarMenu.findIndex(function(m){return m.nama===menu;});
+   if(ckMultiItems.length){
+    ckMultiItems.forEach(function(x){
+      var idxM=daftarMenu.findIndex(function(m){return m.nama===x.nama;});
+      if(idxM>=0 && daftarMenu[idxM].id>0){
+        var stokBaruM=Math.max(0,daftarMenu[idxM].stok-x.qty);
+        daftarMenu[idxM].stok=stokBaruM;
+        supabaseClient.from('menus').update({stok:stokBaruM}).eq('id',daftarMenu[idxM].id).then(function(res){ if(res.error){ alert('GAGAL UPDATE STOK '+x.namaOnly+': '+res.error.message); } });
+      }
+    });
+    tampilStok(); loadMenus();
+    keranjangList = keranjangList.filter(function(x){ return x.dipilih === false; });
+    renderKeranjang();
+    ckMultiItems = [];
+  }
+   var idx=ckMultiItems.length ? -1 : daftarMenu.findIndex(function(m){return m.nama===menu;});
     if(idx>=0){
     if(!daftarMenu[idx].id || daftarMenu[idx].id<=0){
       alert('GAGAL: Menu ini dari cadangan (id 0), tidak bisa update Supabase. Refresh halaman dulu sampai menu dari Supabase muncul.');
@@ -3441,6 +3509,7 @@ async function simpanPesananKeSupabase(){
     var menuObj = daftarMenu.find(function(m){ return m.nama === menu; });
     var hargaSatuan = menuObj ? hargaDiskonMenu(menuObj) : 0;
     var totalMie = hargaSatuan * porsiNum;
+    if(ckMultiItems.length){ menu = namaMultiCheckout(); porsiNum = qtyMultiCheckout(); totalMie = totalMultiCheckout(); hargaSatuan = porsiNum ? Math.round(totalMie / porsiNum) : 0; }
     var totalBayar = totalMie + ckOngkir;
     var teks = ckStrukWA || document.getElementById('txtStruk').textContent || '';
     var res = await supabaseClient.from('pesanan').insert([{
